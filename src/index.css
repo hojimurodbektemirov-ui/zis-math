@@ -73,7 +73,7 @@ p { margin: 0 0 0.8em; }
 /* ---------- topbar ---------- */
 .topbar { background: var(--bar); color: var(--on-bar); position: sticky; top: 0; z-index: 5; }
 .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 8px; color: var(--on-bar); text-decoration: none; font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; }
+.brand { display: flex; align-items: center; gap: 8px; min-height: 40px; color: var(--on-bar); text-decoration: none; font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; }
 .brand b { color: var(--leaf-bright); font-weight: 700; }
 .mainnav { display: flex; gap: 4px; }
 .mainnav a { color: var(--on-bar-2); text-decoration: none; padding: 6px 10px; border-radius: var(--r-sm); font-weight: 500; }
@@ -298,7 +298,7 @@ html[data-theme='dark'] .figure polygon, html[data-theme='dark'] .figure rect, h
 .theme-switch button { width: 34px; height: 32px; display: grid; place-items: center; background: none; border: 0; color: var(--on-bar-2); cursor: pointer; }
 .theme-switch button[aria-checked='true'] { background: var(--sun); color: #4a1027; }
 .theme-switch svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.chip-user { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding-left: 3px; }
+.chip-user { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding-left: 3px; min-height: 36px; }
 
 /* ---------- footer: hamkorlar (ZIS English footeri kabi) ---------- */
 .footer { border-top: 1px solid var(--line); background: var(--card); }
@@ -378,7 +378,8 @@ html[data-theme='dark'] .figure polygon, html[data-theme='dark'] .figure rect, h
   .teacher-head { align-items: flex-start; gap: 14px; }
   .teacher-head h1 { font-size: 1.6rem; overflow-wrap: anywhere; }
   .avatar { flex-basis: 64px; height: 64px; font-size: 1.2rem; }
-  .exam-bar { top: 104px; }
+  .topbar { position: static; }
+  .exam-bar { top: 0; padding: 10px 14px; gap: 8px; }
   .profile { flex-direction: column; }
   .footer-bottom, .footer-meta { flex-direction: column; align-items: flex-start; }
 }
