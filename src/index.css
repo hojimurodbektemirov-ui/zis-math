@@ -300,16 +300,14 @@ html[data-theme='dark'] .figure polygon, html[data-theme='dark'] .figure rect, h
 /* ---------- footer: hamkorlar (ZIS English footeri kabi) ---------- */
 .footer { border-top: 1px solid var(--line); background: var(--card); }
 .footer-inner { max-width: 1180px; margin: 0 auto; padding: 28px 20px 18px; display: grid; gap: 20px; }
-.partners-h { font-size: 1rem; margin-bottom: 10px; }
-.partners ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-.partners a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); text-decoration: none; color: var(--ink); height: 100%; }
-.partners a:hover { border-color: var(--forest-2); }
-.partners span { font-size: 0.85rem; color: var(--ink-2); }
-.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding-top: 16px; border-top: 1px solid var(--line); }
-.footer-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.zis-logo { height: 46px; width: auto; border-radius: var(--r-md); display: block; }
-.footer-name { font-family: var(--font-display); font-weight: 700; color: var(--forest); }
-.dev-by { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); line-height: 1.2; }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.partner-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.plogo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--forest); font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; border-radius: var(--r-md); transition: opacity var(--dur); }
+.plogo:hover { opacity: 0.8; }
+.plogo img { height: 36px; width: auto; display: block; }
+.plogo-wide img { height: 46px; border-radius: var(--r-md); }
+.footer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.dev-by { display: flex; align-items: center; gap: 10px; color: var(--ink); line-height: 1.2; }
 .dev-by small { display: block; font-size: 0.75rem; color: var(--ink-2); }
 .footer-note { margin: 0; }
 
@@ -379,7 +377,7 @@ html[data-theme='dark'] .figure polygon, html[data-theme='dark'] .figure rect, h
   .avatar { flex-basis: 64px; height: 64px; font-size: 1.2rem; }
   .exam-bar { top: 104px; }
   .profile { flex-direction: column; }
-  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .footer-bottom, .footer-meta { flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

@@ -1,12 +1,13 @@
 import zisLogo from '../assets/zis-school.webp'
+import zisEnglishLogo from '../assets/zis-english.svg'
+import proStudentLogo from '../assets/prostudent.svg'
 import { useLang } from '../lib/i18n'
 
-/** ZIS oilasi: maktab va ZIS IT Department ishlab chiqqan platformalar. */
+/** Hamkorlar: logotipni bosish o‘sha saytni yangi oynada ochadi. */
 const partners = [
-  { name: 'Zafar International School', href: 'https://zafar-school.uz/', note: { uz: 'Rasmiy sayt', ru: 'Официальный сайт', en: 'Official site' } },
-  { name: 'ZIS English', href: 'https://xojimurodbektemirov.uz/zis-english/', note: { uz: 'Ingliz tili: CEFR va IELTS', ru: 'Английский: CEFR и IELTS', en: 'English: CEFR and IELTS' } },
-  { name: 'ProStudent', href: 'https://prostudent.uz/', note: { uz: 'Informatika va dasturlash', ru: 'Информатика и программирование', en: 'Computer science and coding' } },
-  { name: 'AttestatsiyaPRO', href: 'https://xojimurodbektemirov.uz/attestatsiya/', note: { uz: 'O‘qituvchilar attestatsiyasi', ru: 'Аттестация учителей', en: 'Teacher certification prep' } },
+  { name: 'Zafar International School', href: 'https://zafar-school.uz/', logo: zisLogo, wide: true },
+  { name: 'ZIS English', href: 'https://xojimurodbektemirov.uz/zis-english/', logo: zisEnglishLogo },
+  { name: 'ZIS ProStudent', href: 'https://prostudent.uz/', logo: proStudentLogo },
 ]
 
 export function ItMark() {
@@ -20,36 +21,23 @@ export function ItMark() {
 }
 
 export function Footer() {
-  const { t, tr } = useLang()
+  const { t } = useLang()
   return (
     <footer className="footer">
       <div className="footer-inner">
-        <nav className="partners" aria-label={t('partners')}>
-          <h2 className="partners-h">{t('partners')}</h2>
-          <ul>
-            {partners.map((p) => (
-              <li key={p.name}>
-                <a href={p.href} target="_blank" rel="noopener">
-                  <strong>{p.name}</strong>
-                  <span>{tr(p.note)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
         <div className="footer-bottom">
-          <div className="footer-brand">
-            {/* Maktabning rasmiy logotipi o‘z to‘q yashil fonida — uchala rejimda ham bir xil */}
-            <a href="https://zafar-school.uz/" target="_blank" rel="noopener" title="Zafar International School">
-              <img src={zisLogo} alt="Zafar International School" width="720" height="166" className="zis-logo" />
-            </a>
-            <span className="footer-name">ZIS-math</span>
+          <nav className="partner-logos" aria-label={t('partners')}>
+            {partners.map((p) => (
+              <a key={p.name} href={p.href} target="_blank" rel="noopener" title={p.name} className={p.wide ? 'plogo plogo-wide' : 'plogo'}>
+                <img src={p.logo} alt={p.wide ? p.name : ''} />
+                {!p.wide && <span>{p.name}</span>}
+              </a>
+            ))}
+          </nav>
+          <div className="footer-meta">
             <span className="muted small">© {new Date().getFullYear()} ZIS-math. {t('rights')}</span>
+            <span className="dev-by"><ItMark /><span><small>{t('developedBy')}</small><b>ZIS IT Department</b></span></span>
           </div>
-          <a className="dev-by" href="https://prostudent.uz/" target="_blank" rel="noopener" title="ZIS IT Department — prostudent.uz">
-            <ItMark />
-            <span><small>{t('developedBy')}</small><b>ZIS IT Department</b></span>
-          </a>
         </div>
         <p className="muted small footer-note">{t('savedLocally')}</p>
       </div>
