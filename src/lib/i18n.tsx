@@ -6,7 +6,8 @@ const dict = {
   navHome: { uz: 'Bosh sahifa', ru: 'Главная', en: 'Home' },
   navTracks: { uz: 'Yo‘nalishlar', ru: 'Направления', en: 'Tracks' },
   navProgress: { uz: 'Natijalarim', ru: 'Мои результаты', en: 'My progress' },
-  navTeacher: { uz: 'Ustoz', ru: 'Учитель', en: 'Teacher' },
+  navTeacher: { uz: 'Ustozlar', ru: 'Учителя', en: 'Teachers' },
+  teachersMore: { uz: 'Ustozlar haqida', ru: 'Об учителях', en: 'About the teachers' },
   heroTitle: {
     uz: 'Matematikani tushunib o‘rganing',
     ru: 'Понимайте математику, а не зубрите',
