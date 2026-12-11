@@ -1,0 +1,104 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ExerciseCard } from '../components/Practice'
+import { MasteryBar } from '../components/Mastery'
+import { examTracks, gradeTracks, lessonIndex, lessonsOf } from '../content'
+import { useLang } from '../lib/i18n'
+import { useProgress } from '../lib/progress'
+import { seeded } from '../lib/rng'
+import { instantiate } from '../lib/session'
+
+const heroLessons = ['g2-add-100', 'a7-formulas', 'a8-quadratic', 'ol-modular']
+
+export function HomePage() {
+  const { t, tr } = useLang()
+  const p = useProgress()
+  const [n, setN] = useState(0)
+  const ex = useMemo(() => {
+    const ref = lessonIndex.get(heroLessons[n % heroLessons.length])!
+    const rng = seeded(Date.now())
+    const src = ref.lesson.practice[0]
+    return { ex: instantiate(src, rng), ref }
+  }, [n])
+
+  const doneIn = (id: string) => {
+    const tr0 = gradeTracks.concat(examTracks).find((x) => x.id === id)!
+    const ls = lessonsOf(tr0)
+    return { done: ls.filter((l) => (p.lessons[l.id]?.mastery ?? 0) >= 2).length, total: ls.length }
+  }
+
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-copy">
+          <h1>{t('heroTitle')}</h1>
+          <p className="lead">{t('heroLead')}</p>
+          <div className="hero-actions">
+            <a href="#grades" className="btn btn-primary">{t('pickGrade')}</a>
+            <Link to="/t/sat" className="btn btn-quiet">SAT Math</Link>
+            <Link to="/t/irn" className="btn btn-quiet">IRN</Link>
+          </div>
+        </div>
+        <div className="hero-try">
+          <div className="hero-try-head">
+            <span>{t('heroTry')}</span>
+            <Link to={`/l/${ex.ref.lesson.id}`} className="muted small">{tr(ex.ref.track.title)}: {tr(ex.ref.lesson.title)}</Link>
+          </div>
+          <ExerciseCard key={n} ex={ex.ex} index={0} total={1} onResolved={() => {}} autoFocus={false} />
+          <button className="btn btn-quiet btn-small" onClick={() => setN(n + 1)}>{t('newProblem')}</button>
+        </div>
+      </section>
+
+      <section id="grades" className="section">
+        <h2>{t('grades')}</h2>
+        <ol className="grade-grid">
+          {gradeTracks.map((g) => {
+            const d = doneIn(g.id)
+            return (
+              <li key={g.id}>
+                <Link to={`/t/${g.id}`} className={`grade-tile grade-${g.group}`}>
+                  <span className="grade-num">{g.grade}</span>
+                  <span className="grade-label">{t('grade', { n: g.grade! })}</span>
+                  <span className="grade-desc">{tr(g.description)}</span>
+                  <MasteryBar done={d.done} total={d.total} />
+                </Link>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      <section className="section">
+        <h2>{t('exams')}</h2>
+        <ul className="exam-list">
+          {examTracks.map((x) => {
+            const d = doneIn(x.id)
+            return (
+              <li key={x.id}>
+                <Link to={`/t/${x.id}`} className="exam-row">
+                  <span className="exam-badge">{tr(x.short)}</span>
+                  <span className="exam-main">
+                    <strong>{tr(x.title)}</strong>
+                    <span className="muted">{tr(x.description)}</span>
+                  </span>
+                  <span className="exam-meta">
+                    {x.exam && <span className="small">{t('mockFormat', { q: x.exam.questions, m: x.exam.minutes, p: x.exam.passScore })}</span>}
+                    <span className="small muted">{t('lessonsDone', { d: d.done, n: d.total })}</span>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section className="section teacher-teaser">
+        <div>
+          <h2>Baxriddin Davlatmurodov</h2>
+          <p>Matematika va SAT Math ustozi. SAT Math — 800/800. 100 nafar o‘quvchini SAT Math’da 700+ natijaga olib chiqqan.</p>
+        </div>
+        <Link to="/ustoz" className="btn btn-quiet">{t('navTeacher')}</Link>
+      </section>
+    </>
+  )
+}
