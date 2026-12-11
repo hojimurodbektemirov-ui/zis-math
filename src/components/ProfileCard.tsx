@@ -3,7 +3,7 @@ import { useLang } from '../lib/i18n'
 import { saveProfile, useProgress } from '../lib/progress'
 
 const EMOJIS = ['🦉', '🦊', '🐼', '🐯', '🦁', '🐸', '🐧', '🦄', '🐙', '🚀', '⭐', '🧠']
-const COLORS = ['#1f9142', '#0e3d38', '#e0a800', '#c2410c', '#2563eb', '#7c3aed']
+const COLORS = ['#8f1d45', '#4a1027', '#e9b949', '#c2410c', '#2563eb', '#7c3aed']
 
 /** Kahoot uslubidagi emoji-avatar va ism (ProStudent’dan). Ism sertifikatga yoziladi. */
 export function Avatar({ emoji, color, size = 56 }: { emoji: string; color: string; size?: number }) {

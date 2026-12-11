@@ -24,7 +24,7 @@ export interface ProgressState {
 const KEY = 'zis-math:progress:v1'
 const empty: ProgressState = {
   lessons: {}, xp: 0, streak: { count: 0, day: '' }, mistakes: {}, exams: [],
-  profile: { name: '', emoji: '🦉', color: '#1f9142' }, daily: { day: 0, last: '' },
+  profile: { name: '', emoji: '🦉', color: '#8f1d45' }, daily: { day: 0, last: '' },
 }
 
 function load(): ProgressState {

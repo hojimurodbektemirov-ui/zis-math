@@ -25,8 +25,8 @@ export function Layout() {
         <div className="topbar-inner">
           <Link to="/" className="brand" aria-label="ZIS-math">
             <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden>
-              <path d="M16 2 4 7v8c0 7.5 5 12.5 12 15 7-2.5 12-7.5 12-15V7L16 2Z" fill="var(--leaf)" />
-              <path d="M10 13h12M16 9v8M11 22l10-5" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M16 2 4 7v8c0 7.5 5 12.5 12 15 7-2.5 12-7.5 12-15V7L16 2Z" fill="var(--sun)" />
+              <path d="M10 13h12M16 9v8M11 22l10-5" stroke="#4a1027" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
             <span>ZIS<b>-math</b></span>
           </Link>
