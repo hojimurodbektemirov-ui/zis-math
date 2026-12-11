@@ -21,7 +21,7 @@ npm run build    # dist/ — istalgan statik hostingga qo‘yiladi
 |---|---|---|
 | 1–4-sinf matematika | 8 | son o‘qi, shakllar chizmasi |
 | 5–6-sinf matematika | 5 | kasrlarni har qanday ko‘rinishda qabul qilish |
-| 7–11-sinf algebra va geometriya | 17 | slayderli interaktiv grafiklar |
+| 7–11-sinf algebra va geometriya | 18 | slayderli interaktiv grafiklar |
 | Olimpiada | 4 | invariant, Dirixle, qoldiqlar, kombinatorika |
 | IRN olimpiadasi | 3 | saralash formatidagi sinov: 20 test, 60 daqiqa, 5 balldan, o‘tish 70 |
 | Milliy sertifikat | 3 | Y-1, Y-2, O savol turlari |
