@@ -1,0 +1,102 @@
+import { useSyncExternalStore } from 'react'
+
+export interface LessonProgress {
+  best: number // 0..1
+  last: number
+  sessions: number
+  mastery: 0 | 1 | 2 | 3
+  perfectStreak: number
+  updatedAt: number
+}
+
+export interface ProgressState {
+  lessons: Record<string, LessonProgress>
+  xp: number
+  streak: { count: number; day: string }
+  /** dars id -> oxirgi xato vaqti */
+  mistakes: Record<string, number>
+  exams: { trackId: string; score: number; max: number; at: number }[]
+}
+
+const KEY = 'zis-math:progress:v1'
+const empty: ProgressState = { lessons: {}, xp: 0, streak: { count: 0, day: '' }, mistakes: {}, exams: [] }
+
+function load(): ProgressState {
+  try {
+    const raw = localStorage.getItem(KEY)
+    return raw ? { ...empty, ...JSON.parse(raw) } : empty
+  } catch {
+    return empty
+  }
+}
+
+let state = load()
+const listeners = new Set<() => void>()
+function set(next: ProgressState) {
+  state = next
+  localStorage.setItem(KEY, JSON.stringify(state))
+  listeners.forEach((l) => l())
+}
+
+export const today = (d = new Date()) => d.toISOString().slice(0, 10)
+
+function bumpStreak(s: ProgressState['streak']): ProgressState['streak'] {
+  const t = today()
+  if (s.day === t) return s
+  const y = today(new Date(Date.now() - 86400000))
+  return { count: s.day === y ? s.count + 1 : 1, day: t }
+}
+
+export function masteryFrom(score: number, perfectStreak: number, prev: number): 0 | 1 | 2 | 3 {
+  let m: 0 | 1 | 2 | 3 = 1
+  if (score >= 0.8) m = 2
+  if (perfectStreak >= 2) m = 3
+  return Math.max(m, prev === 3 && score >= 0.8 ? 3 : 0) as 0 | 1 | 2 | 3
+}
+
+export function recordSession(lessonId: string, correct: number, total: number, missed: boolean) {
+  const score = total ? correct / total : 0
+  const prev = state.lessons[lessonId]
+  const perfectStreak = score === 1 ? (prev?.perfectStreak ?? 0) + 1 : 0
+  const lp: LessonProgress = {
+    best: Math.max(prev?.best ?? 0, score),
+    last: score,
+    sessions: (prev?.sessions ?? 0) + 1,
+    perfectStreak,
+    mastery: masteryFrom(score, perfectStreak, prev?.mastery ?? 0),
+    updatedAt: Date.now(),
+  }
+  const mistakes = { ...state.mistakes }
+  if (missed) mistakes[lessonId] = Date.now()
+  else if (score === 1) delete mistakes[lessonId]
+  set({
+    ...state,
+    lessons: { ...state.lessons, [lessonId]: lp },
+    xp: state.xp + correct * 10 + (score === 1 ? 20 : 0),
+    streak: bumpStreak(state.streak),
+    mistakes,
+  })
+}
+
+export function recordExam(trackId: string, score: number, max: number) {
+  set({
+    ...state,
+    xp: state.xp + Math.round(score),
+    streak: bumpStreak(state.streak),
+    exams: [...state.exams, { trackId, score, max, at: Date.now() }].slice(-50),
+  })
+}
+
+export function resetProgress() {
+  set(empty)
+}
+
+export function useProgress(): ProgressState {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb)
+      return () => listeners.delete(cb)
+    },
+    () => state,
+  )
+}

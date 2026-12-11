@@ -1,0 +1,76 @@
+# ZIS-math
+
+Zafar International School uchun matematika o‘quv platformasi: 1–11-sinf matematika, algebra va geometriya, olimpiadaga tayyorgarlik, IRN Respublika olimpiadasi, Milliy sertifikat, SAT Math va AP (Calculus AB/BC, Statistics).
+
+Interfeys o‘zbek tilida, rus va ingliz tillari ham bor. SAT va AP darslari imtihon tilida — ingliz tilida.
+
+## Ishga tushirish
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # 106 ta test: har bir dars, har bir masala generatori 150 xil variantda tekshiriladi
+npm run build    # dist/ — istalgan statik hostingga qo‘yiladi
+```
+
+`main` branchga push qilinganda GitHub Actions testlarni o‘tkazadi va saytni GitHub Pages’ga chiqaradi (Settings → Pages → Source: GitHub Actions).
+
+## Nimalar bor (MVP)
+
+| Bo‘lim | Darslar | Alohida imkoniyat |
+|---|---|---|
+| 1–4-sinf matematika | 8 | son o‘qi, shakllar chizmasi |
+| 5–6-sinf matematika | 5 | kasrlarni har qanday ko‘rinishda qabul qilish |
+| 7–11-sinf algebra va geometriya | 18 | slayderli interaktiv grafiklar |
+| Olimpiada | 4 | invariant, Dirixle, qoldiqlar, kombinatorika |
+| IRN olimpiadasi | 3 | saralash formatidagi sinov: 20 test, 60 daqiqa, 5 balldan, o‘tish 70 |
+| Milliy sertifikat | 3 | Y-1, Y-2, O savol turlari |
+| SAT Math | 5 | Digital SAT moduli: 22 savol, 35 daqiqa |
+| AP | 5 | Calculus AB, BC va Statistics |
+
+Har bir dars: qisqa nazariya, qoida, yechilgan misol, so‘ng cheksiz mashq. Masalalarning aksariyati generator — har safar yangi sonlar bilan chiqadi.
+
+## Dunyodagi platformalardan nima olindi va qanday yaxshilandi
+
+| Platforma | Olingan g‘oya | ZIS-math’da |
+|---|---|---|
+| IXL | Cheksiz parametrli mashq | Har bir generator testda 150 variantda tekshiriladi, javob har doim to‘g‘ri |
+| Khan Academy | Mahorat darajalari | 3 daraja: Tanishildi → Ko‘nikma (80%+) → O‘zlashtirildi (ketma-ket 2 marta 100%) |
+| Brilliant | Interaktiv tushuntirish | Slayder bilan funksiya grafigini o‘zgartirish (Desmos uslubida, lekin dars ichida) |
+| AoPS | Olimpiada fikrlash | Mavzu bo‘yicha tuzilgan olimpiada bo‘limi, yechim har doim qadamma-qadam |
+| Duolingo | Har kunlik odat | XP va ketma-ket kunlar, lekin ortiqcha o‘yinlashtirishsiz |
+| — | Mahalliy imtihonlar | IRN va Milliy sertifikat formatlari — xorijiy platformalarda yo‘q |
+
+Qo‘shimcha: birinchi xatodan keyin yana bir imkoniyat beriladi, maslahatlar bittadan ochiladi, xato qilingan mavzular “Xatolar ustida ishlash” ro‘yxatiga tushadi, javoblar o‘zbekcha yozuvda (vergulli o‘nli kasr `2,5`, kasr `3/4`, aralash son `1 1/2`) qabul qilinadi.
+
+## Yangi dars qo‘shish
+
+Darslar `src/content/` ichida TypeScript faylda. Masala — oddiy obyekt yoki generator funksiya:
+
+```ts
+(rng) => {
+  const a = int(rng, 2, 9), b = int(rng, 2, 9)
+  return inp(`$${a} \\cdot ${b} = \\,?$`, a * b, [`$${a}\\cdot ${b} = ${a * b}$`])
+}
+```
+
+Formulalar `$...$` ichida LaTeX (KaTeX). `npm test` har bir yangi masalani avtomatik tekshiradi.
+
+## Manbalar
+
+- zafar-school.uz (hozir texnik ishlar rejimida) va maktab Telegram kanali — ranglar, “Iqtidor granti” testi uslubi.
+- Baxriddin Davlatmurodov ustoz haqidagi ma’lumot — maktab Telegram posti.
+- IRN formati — irnolympiad.uz (saralash: 20 yopiq test, 60 daqiqa, 100 ball, 70+; superfinal: 20 test + 5 ochiq masala).
+- Milliy sertifikat savol turlari va ballari — BMBA matematika spetsifikatsiyasi.
+
+Barcha masalalar shu loyiha uchun yangidan tuzilgan, boshqa platformalardan ko‘chirilmagan.
+
+## Yo‘l xaritasi
+
+1. **Kontentni kengaytirish (ustoz bilan):** har bir sinf uchun davlat dasturining barcha boblari; har bobga 3–5 dars. Baxriddin ustozning SAT materiallari asosida har bir SAT domeniga 5+ dars va to‘liq 2 modulli sinov.
+2. **Akkaunt va bulut:** o‘quvchi/o‘qituvchi/ota-ona rollari, natijalarni serverda saqlash, Telegram orqali kirish.
+3. **O‘qituvchi kabineti:** sinfga topshiriq berish, kim qaysi mavzuda qiynalayotganini ko‘rish, IRN/SAT sinovlari natijalari jadvali.
+4. **Moslashuvchan mashq:** xato qilingan masala turlarini oraliq takrorlash (spaced repetition), boshlang‘ich diagnostik test.
+5. **Ochiq masalalar va isbotlar:** IRN superfinali va olimpiada uchun yozma yechimni o‘qituvchi tekshiradigan rejim.
+6. **Video va jonli darslar:** har bir darsga ustozning qisqa videosi, YouTube/Telegram integratsiyasi.
+7. **Mobil ilova (PWA):** oflayn rejim, bildirishnomalar.

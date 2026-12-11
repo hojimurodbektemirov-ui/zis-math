@@ -1,0 +1,103 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { Lang, T } from './types'
+
+const dict = {
+  brand: { uz: 'ZIS-math', ru: 'ZIS-math', en: 'ZIS-math' },
+  navHome: { uz: 'Bosh sahifa', ru: 'Главная', en: 'Home' },
+  navTracks: { uz: 'Yo‘nalishlar', ru: 'Направления', en: 'Tracks' },
+  navProgress: { uz: 'Natijalarim', ru: 'Мои результаты', en: 'My progress' },
+  navTeacher: { uz: 'Ustoz', ru: 'Учитель', en: 'Teacher' },
+  heroTitle: {
+    uz: 'Matematikani tushunib o‘rganing',
+    ru: 'Понимайте математику, а не зубрите',
+    en: 'Learn math by understanding it',
+  },
+  heroLead: {
+    uz: '1–11-sinf matematika, algebra va geometriya, olimpiada, IRN, Milliy sertifikat, SAT va AP. Har bir darsda qisqa nazariya, yechilgan misol va cheksiz mashq.',
+    ru: 'Математика, алгебра и геометрия 1–11 классов, олимпиады, IRN, Национальный сертификат, SAT и AP. В каждом уроке — краткая теория, разобранный пример и бесконечная практика.',
+    en: 'Grades 1–11 math, algebra and geometry, olympiads, IRN, National Certificate, SAT and AP. Every lesson has short theory, a worked example and endless practice.',
+  },
+  heroTry: { uz: 'Hoziroq yechib ko‘ring', ru: 'Решите прямо сейчас', en: 'Try one right now' },
+  newProblem: { uz: 'Boshqa misol', ru: 'Другой пример', en: 'Another one' },
+  grades: { uz: 'Sinflar bo‘yicha', ru: 'По классам', en: 'By grade' },
+  exams: { uz: 'Imtihon va olimpiadaga tayyorgarlik', ru: 'Подготовка к экзаменам и олимпиадам', en: 'Exam and olympiad prep' },
+  grade: { uz: '{n}-sinf', ru: '{n} класс', en: 'Grade {n}' },
+  lessons: { uz: '{n} ta dars', ru: 'уроков: {n}', en: '{n} lessons' },
+  minutes: { uz: '{n} daqiqa', ru: '{n} мин', en: '{n} min' },
+  startLesson: { uz: 'Darsni boshlash', ru: 'Начать урок', en: 'Start lesson' },
+  continue: { uz: 'Davom etish', ru: 'Продолжить', en: 'Continue' },
+  theory: { uz: 'Nazariya', ru: 'Теория', en: 'Theory' },
+  practice: { uz: 'Mashq', ru: 'Практика', en: 'Practice' },
+  example: { uz: 'Yechilgan misol', ru: 'Разобранный пример', en: 'Worked example' },
+  showSteps: { uz: 'Yechimni ko‘rsatish', ru: 'Показать решение', en: 'Show solution' },
+  check: { uz: 'Tekshirish', ru: 'Проверить', en: 'Check' },
+  next: { uz: 'Keyingi masala', ru: 'Следующая задача', en: 'Next problem' },
+  finish: { uz: 'Natijani ko‘rish', ru: 'Посмотреть результат', en: 'See result' },
+  hint: { uz: 'Maslahat olish', ru: 'Подсказка', en: 'Get a hint' },
+  moreHint: { uz: 'Yana maslahat', ru: 'Ещё подсказка', en: 'Another hint' },
+  correct: { uz: 'To‘g‘ri!', ru: 'Верно!', en: 'Correct!' },
+  wrong: { uz: 'Hali emas. Yechimni ko‘rib chiqing va keyingisida qayta urinib ko‘ring.', ru: 'Пока нет. Посмотрите решение и попробуйте следующую.', en: 'Not yet. Review the solution and try the next one.' },
+  tryAgain: { uz: 'Hali emas. Yana bir bor urinib ko‘ring.', ru: 'Пока нет. Попробуйте ещё раз.', en: 'Not yet. Give it one more try.' },
+  yourAnswer: { uz: 'Javobingiz', ru: 'Ваш ответ', en: 'Your answer' },
+  answerHint: { uz: 'Son, kasr (3/4) yoki o‘nli kasr (2,5) kiriting', ru: 'Число, дробь (3/4) или десятичная (2,5)', en: 'A number, fraction (3/4) or decimal (2.5)' },
+  problemOf: { uz: '{i}-masala / {n}', ru: 'Задача {i} из {n}', en: 'Problem {i} of {n}' },
+  sessionDone: { uz: 'Mashg‘ulot yakunlandi', ru: 'Тренировка завершена', en: 'Session complete' },
+  score: { uz: '{c} / {n} to‘g‘ri', ru: 'Верно: {c} из {n}', en: '{c} of {n} correct' },
+  again: { uz: 'Yana mashq qilish', ru: 'Ещё раз', en: 'Practice again' },
+  backToTrack: { uz: 'Yo‘nalishga qaytish', ru: 'Назад к курсу', en: 'Back to track' },
+  mastery0: { uz: 'Boshlanmagan', ru: 'Не начато', en: 'Not started' },
+  mastery1: { uz: 'Tanishildi', ru: 'Знаком', en: 'Familiar' },
+  mastery2: { uz: 'Ko‘nikma', ru: 'Освоено', en: 'Proficient' },
+  mastery3: { uz: 'O‘zlashtirildi', ru: 'Мастер', en: 'Mastered' },
+  masteryRule: {
+    uz: '80% dan yuqori natija ko‘nikma beradi. Ketma-ket ikki marta 100% — o‘zlashtirildi.',
+    ru: 'Результат выше 80% — «Освоено». Дважды подряд 100% — «Мастер».',
+    en: 'Score 80%+ to reach Proficient. Score 100% twice in a row to master it.',
+  },
+  xp: { uz: '{n} XP', ru: '{n} XP', en: '{n} XP' },
+  streak: { uz: '{n} kun ketma-ket', ru: '{n} дн. подряд', en: '{n}-day streak' },
+  mockTest: { uz: 'Sinov imtihonini boshlash', ru: 'Начать пробный экзамен', en: 'Start mock exam' },
+  mockFormat: { uz: '{q} ta savol, {m} daqiqa, o‘tish bali {p}', ru: '{q} вопросов, {m} мин, проходной балл {p}', en: '{q} questions, {m} min, pass mark {p}' },
+  timeLeft: { uz: 'Qolgan vaqt', ru: 'Осталось', en: 'Time left' },
+  submitExam: { uz: 'Imtihonni yakunlash', ru: 'Завершить экзамен', en: 'Finish exam' },
+  examResult: { uz: 'Imtihon natijasi', ru: 'Результат экзамена', en: 'Exam result' },
+  passed: { uz: 'O‘tish balidan oshdingiz', ru: 'Проходной балл набран', en: 'You passed the mark' },
+  notPassed: { uz: 'O‘tish baliga {n} ball yetmadi', ru: 'До проходного балла не хватило {n}', en: '{n} points short of the pass mark' },
+  review: { uz: 'Xatolar ustida ishlash', ru: 'Работа над ошибками', en: 'Review mistakes' },
+  reviewEmpty: { uz: 'Hozircha xato yo‘q. Biror darsni mashq qiling — xato qilingan mavzular shu yerda yig‘iladi.', ru: 'Ошибок пока нет. Решайте уроки — темы с ошибками появятся здесь.', en: 'No mistakes yet. Practice a lesson and topics you miss will collect here.' },
+  progressEmpty: { uz: 'Siz hali birorta dars boshlamagansiz. Sinfingizni tanlab, birinchi darsdan boshlang.', ru: 'Вы ещё не начали ни одного урока. Выберите класс и начните с первого.', en: 'You haven’t started a lesson yet. Pick your grade and start with the first one.' },
+  pickGrade: { uz: 'Sinfni tanlash', ru: 'Выбрать класс', en: 'Pick a grade' },
+  resetProgress: { uz: 'Natijalarni o‘chirish', ru: 'Сбросить прогресс', en: 'Reset progress' },
+  resetConfirm: { uz: 'Barcha natijalar shu qurilmadan o‘chiriladi. Davom etasizmi?', ru: 'Весь прогресс на этом устройстве будет удалён. Продолжить?', en: 'All progress on this device will be deleted. Continue?' },
+  notFound: { uz: 'Bu sahifa topilmadi.', ru: 'Страница не найдена.', en: 'Page not found.' },
+  savedLocally: { uz: 'Natijalar shu brauzerda saqlanadi.', ru: 'Прогресс сохраняется в этом браузере.', en: 'Progress is saved in this browser.' },
+  contentEn: { uz: 'Bu bo‘lim materiallari imtihon tilida — ingliz tilida.', ru: 'Материалы раздела на языке экзамена — английском.', en: 'This section is in English, the language of the exam.' },
+  lessonsDone: { uz: '{d} / {n} dars o‘zlashtirildi', ru: 'Освоено {d} из {n}', en: '{d} of {n} lessons proficient' },
+  nextLesson: { uz: 'Keyingi dars', ru: 'Следующий урок', en: 'Next lesson' },
+  footer: { uz: 'Zafar International School uchun yaratilgan o‘quv platformasi', ru: 'Учебная платформа для Zafar International School', en: 'A learning platform for Zafar International School' },
+} as const
+
+export type Key = keyof typeof dict
+
+interface Ctx { lang: Lang; setLang: (l: Lang) => void }
+const LangCtx = createContext<Ctx>({ lang: 'uz', setLang: () => {} })
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('zis-math:lang') as Lang) || 'uz')
+  useEffect(() => {
+    localStorage.setItem('zis-math:lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+  return <LangCtx.Provider value={{ lang, setLang }}>{children}</LangCtx.Provider>
+}
+
+export function useLang() {
+  const { lang, setLang } = useContext(LangCtx)
+  const t = (k: Key, vars?: Record<string, string | number>) => {
+    let s: string = dict[k][lang]
+    if (vars) for (const [n, v] of Object.entries(vars)) s = s.replace(`{${n}}`, String(v))
+    return s
+  }
+  const tr = (x: T) => (typeof x === 'string' ? x : x[lang] ?? x.uz)
+  return { lang, setLang, t, tr }
+}
