@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExerciseCard } from '../components/Practice'
+import { DailyCard } from '../components/DailyCard'
 import { MasteryBar } from '../components/Mastery'
 import { examTracks, gradeTracks, lessonIndex, lessonsOf } from '../content'
 import { useLang } from '../lib/i18n'
@@ -49,6 +50,8 @@ export function HomePage() {
         </div>
       </section>
 
+      <DailyCard />
+
       <section id="grades" className="section">
         <h2>{t('grades')}</h2>
         <ol className="grade-grid">
@@ -94,10 +97,11 @@ export function HomePage() {
 
       <section className="section teacher-teaser">
         <div>
-          <h2>Baxriddin Davlatmurodov</h2>
-          <p>Matematika va SAT Math ustozi. SAT Math — 800/800. 100 nafar o‘quvchini SAT Math’da 700+ natijaga olib chiqqan.</p>
+          <h2>{t('navTeacher')}</h2>
+          <p><b>Baxriddin Davlatmurodov</b>: matematika va SAT Math ustozi, SAT Math 800/800. 100 nafar o‘quvchini SAT Math’da 700+ natijaga olib chiqqan.</p>
+          <p><b>Zarinabonu Alijonova</b>: 1-toifali matematika o‘qituvchisi, 10 yillik tajriba, xalqaro SAT sertifikati sohibi.</p>
         </div>
-        <Link to="/ustoz" className="btn btn-quiet">{t('navTeacher')}</Link>
+        <Link to="/ustoz" className="btn btn-quiet">{t('teachersMore')}</Link>
       </section>
     </>
   )

@@ -1,6 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { LangProvider } from './lib/i18n'
+import { CertificatePage } from './pages/CertificatePage'
 import { ExamPage } from './pages/ExamPage'
 import { HomePage } from './pages/HomePage'
 import { LessonPage } from './pages/LessonPage'
@@ -21,6 +22,7 @@ export default function App() {
             <Route path="exam/:trackId" element={<ExamPage />} />
             <Route path="progress" element={<ProgressPage />} />
             <Route path="ustoz" element={<TeacherPage />} />
+            <Route path="sertifikat/:trackId" element={<CertificatePage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

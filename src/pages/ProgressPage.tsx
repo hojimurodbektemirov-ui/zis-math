@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { MasteryBar, MasteryChip } from '../components/Mastery'
+import { ProfileCard } from '../components/ProfileCard'
 import { allTracks, lessonIndex, lessonsOf, trackById } from '../content'
 import { useLang } from '../lib/i18n'
 import { resetProgress, useProgress } from '../lib/progress'
@@ -13,6 +14,7 @@ export function ProgressPage() {
   return (
     <>
       <h1>{t('navProgress')}</h1>
+      <ProfileCard />
       <div className="stats">
         <div><b>{p.xp}</b><span>XP</span></div>
         <div><b>{p.streak.count}</b><span>{t('streak', { n: '' }).trim()}</span></div>

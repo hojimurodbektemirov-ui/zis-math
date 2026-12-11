@@ -4,6 +4,7 @@ import { Graph } from '../components/Graph'
 import { MasteryChip } from '../components/Mastery'
 import { MathText } from '../components/MathText'
 import { PracticeSession } from '../components/Practice'
+import { Projector } from '../components/Projector'
 import { lessonIndex, lessonsOf } from '../content'
 import { useLang } from '../lib/i18n'
 import { recordSession, useProgress } from '../lib/progress'
@@ -16,6 +17,7 @@ export function LessonPage() {
   const p = useProgress()
   const nav = useNavigate()
   const [started, setStarted] = useState(false)
+  const [show, setShow] = useState(false)
   if (!ref) return <NotFound />
   const { lesson, track, unit } = ref
   const all = lessonsOf(track)
@@ -41,9 +43,13 @@ export function LessonPage() {
         </div>
       </header>
 
+      {show && <Projector lesson={lesson} title={tr(lesson.title)} onClose={() => setShow(false)} />}
       <div className="lesson-grid">
         <section className="theory" aria-labelledby="theory-h">
-          <h2 id="theory-h">{t('theory')}</h2>
+          <div className="theory-head">
+            <h2 id="theory-h">{t('theory')}</h2>
+            <button className="btn btn-quiet btn-small" onClick={() => setShow(true)}>{t('projector')}</button>
+          </div>
           {lesson.theory.map((b, k) => {
             if (b.type === 'text') return <MathText key={k} as="p" text={b.body} />
             if (b.type === 'rule')

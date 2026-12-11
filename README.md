@@ -9,7 +9,7 @@ Interfeys o‘zbek tilida, rus va ingliz tillari ham bor. SAT va AP darslari imt
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 106 ta test: har bir dars, har bir masala generatori 150 xil variantda tekshiriladi
+npm test         # 107 ta test: har bir dars, har bir masala generatori 150 xil variantda tekshiriladi
 npm run build    # dist/ — istalgan statik hostingga qo‘yiladi
 ```
 
@@ -29,6 +29,12 @@ npm run build    # dist/ — istalgan statik hostingga qo‘yiladi
 | AP | 5 | Calculus AB, BC va Statistics |
 
 Har bir dars: qisqa nazariya, qoida, yechilgan misol, so‘ng cheksiz mashq. Masalalarning aksariyati generator — har safar yangi sonlar bilan chiqadi.
+
+## ZIS oilasidan olingan imkoniyatlar
+
+- **3 ta ko‘rinish rejimi** (ZIS English va ProStudent kabi): oddiy, ko‘zni asrash (iliq ranglar, harakatsiz) va qorong‘i. Tanlov brauzerda saqlanadi.
+- **Hamkorlar footeri** (ZIS English footeri kabi): Zafar International School, ZIS English, ProStudent, AttestatsiyaPRO va “Ishlab chiqdi: ZIS IT Department”.
+- **ProStudent’dan:** kunlik mukofot (n-kun → n×10 XP, 30 kunlik yo‘l), “Sinfda ko‘rsatish” (darsni proyektorga to‘liq ekranda), emoji-avatar va ism, chop etiladigan sertifikat, oflayn rejim va telefonga o‘rnatish (PWA).
 
 ## Dunyodagi platformalardan nima olindi va qanday yaxshilandi
 
