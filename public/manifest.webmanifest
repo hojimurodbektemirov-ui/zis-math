@@ -1,0 +1,16 @@
+{
+  "name": "ZIS-math — Zafar International School",
+  "short_name": "ZIS-math",
+  "description": "1–11-sinf matematika, olimpiada, IRN, Milliy sertifikat, SAT va AP",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f9f7",
+  "theme_color": "#0E3D38",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -3,6 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useProgress } from '../lib/progress'
 import type { Lang } from '../lib/types'
+import { Footer } from './Footer'
+import { Avatar } from './ProfileCard'
+import { ThemeSwitch } from './ThemeSwitch'
 
 const langs: { id: Lang; label: string }[] = [
   { id: 'uz', label: 'O‘zb' },
@@ -34,7 +37,11 @@ export function Layout() {
           </nav>
           <div className="topbar-meta">
             {p.streak.count > 0 && <span className="chip chip-sun" title={t('streak', { n: p.streak.count })}>{p.streak.count} 🔥</span>}
-            <span className="chip">{t('xp', { n: p.xp })}</span>
+            <Link to="/progress" className="chip chip-user" title={p.profile.name || t('profile')}>
+              <Avatar emoji={p.profile.emoji} color={p.profile.color} size={22} />
+              {t('xp', { n: p.xp })}
+            </Link>
+            <ThemeSwitch />
             <div className="lang" role="group" aria-label="Til">
               {langs.map((l) => (
                 <button key={l.id} aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>{l.label}</button>
@@ -46,10 +53,7 @@ export function Layout() {
       <main id="main" className="page">
         <Outlet />
       </main>
-      <footer className="footer">
-        <p>{t('footer')}</p>
-        <p className="muted">{t('savedLocally')}</p>
-      </footer>
+      <Footer />
     </>
   )
 }

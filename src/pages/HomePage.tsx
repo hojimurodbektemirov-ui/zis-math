@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExerciseCard } from '../components/Practice'
+import { DailyCard } from '../components/DailyCard'
 import { MasteryBar } from '../components/Mastery'
 import { examTracks, gradeTracks, lessonIndex, lessonsOf } from '../content'
 import { useLang } from '../lib/i18n'
@@ -48,6 +49,8 @@ export function HomePage() {
           <button className="btn btn-quiet btn-small" onClick={() => setN(n + 1)}>{t('newProblem')}</button>
         </div>
       </section>
+
+      <DailyCard />
 
       <section id="grades" className="section">
         <h2>{t('grades')}</h2>

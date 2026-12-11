@@ -31,6 +31,9 @@ export function TrackPage() {
           <p className="small">{t('lessonsDone', { d: done, n: ls.length })}</p>
           <MasteryBar done={done} total={ls.length} />
           <Link to={`/l/${nextLesson.id}`} className="btn btn-primary">{done ? t('continue') : t('startLesson')}</Link>
+          {done === ls.length
+            ? <Link to={`/sertifikat/${track.id}`} className="btn btn-sun">{t('certGet')}</Link>
+            : <p className="muted small">{t('certLocked')}</p>}
         </aside>
       </header>
 

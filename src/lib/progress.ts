@@ -16,10 +16,16 @@ export interface ProgressState {
   /** dars id -> oxirgi xato vaqti */
   mistakes: Record<string, number>
   exams: { trackId: string; score: number; max: number; at: number }[]
+  profile: { name: string; emoji: string; color: string }
+  /** Kunlik mukofot yo‘li: day — 30 kunlik sikldagi kun, last — oxirgi olingan sana */
+  daily: { day: number; last: string }
 }
 
 const KEY = 'zis-math:progress:v1'
-const empty: ProgressState = { lessons: {}, xp: 0, streak: { count: 0, day: '' }, mistakes: {}, exams: [] }
+const empty: ProgressState = {
+  lessons: {}, xp: 0, streak: { count: 0, day: '' }, mistakes: {}, exams: [],
+  profile: { name: '', emoji: '🦉', color: '#1f9142' }, daily: { day: 0, last: '' },
+}
 
 function load(): ProgressState {
   try {
@@ -85,6 +91,26 @@ export function recordExam(trackId: string, score: number, max: number) {
     streak: bumpStreak(state.streak),
     exams: [...state.exams, { trackId, score, max, at: Date.now() }].slice(-50),
   })
+}
+
+/** Bugungi kunlik mukofot: qaysi kun va necha XP. ProStudent qoidasi: n-kun → n×10 XP, 30 kunlik sikl. */
+export function dailyStatus(st: ProgressState = state) {
+  const t = today()
+  const y = today(new Date(Date.now() - 86400000))
+  const claimed = st.daily.last === t
+  const cyc = (n: number) => ((n - 1) % 30) + 1
+  const day = claimed ? st.daily.day : st.daily.last === y ? cyc(st.daily.day + 1) : 1
+  return { day, claimed, xp: day * 10, nextXp: (claimed ? cyc(day + 1) : day) * 10 }
+}
+
+export function claimDaily() {
+  const d = dailyStatus()
+  if (d.claimed) return
+  set({ ...state, xp: state.xp + d.xp, daily: { day: d.day, last: today() }, streak: bumpStreak(state.streak) })
+}
+
+export function saveProfile(profile: ProgressState['profile']) {
+  set({ ...state, profile })
 }
 
 export function resetProgress() {
