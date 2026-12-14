@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import 'katex/dist/katex.min.css'
 import './index.css'
+import './lib/snow.ts'
 import App from './App.tsx'
 import { applyTheme, getTheme } from './lib/theme'
 
