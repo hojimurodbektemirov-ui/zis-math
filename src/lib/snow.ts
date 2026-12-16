@@ -40,8 +40,8 @@
   function make(top) {
     var big = Math.random() < .45;
     return { x: rnd(0, W), y: top ? rnd(-H, 0) - 20 : rnd(0, H), big: big, s: big ? rnd(10, 26) : rnd(1.5, 3.4),
-      vy: big ? rnd(.35, 1) : rnd(.5, 1.3), ph: rnd(0, 6.3), sw: rnd(.3, 1.1), a: big ? rnd(.45, .85) : rnd(.35, .8),
-      r: rnd(0, 6.3), vr: rnd(-.01, .01), ix: 0, iy: 0 };
+      vy: big ? rnd(.15, .45) : rnd(.22, .55), ph: rnd(0, 6.3), sw: rnd(.15, .5), a: big ? rnd(.45, .85) : rnd(.35, .8),
+      r: rnd(0, 6.3), vr: rnd(-.005, .005), ix: 0, iy: 0 };
   }
   // Odatiy sahifa ustida bo'lgani uchun texnik ishlar sahifasidagidan kamroq parcha.
   function size() {
@@ -60,23 +60,25 @@
   addEventListener('pointerdown', function (e) { move(e.clientX, e.clientY); }, { passive: true });
   addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') away(); }, { passive: true });
   document.addEventListener('pointerleave', away);
-  var R = 120, run = true;
-  document.addEventListener('visibilitychange', function () { var was = run; run = !document.hidden; if (run && !was) requestAnimationFrame(tick); });
+  var R = 120, run = true, last = 0;
+  document.addEventListener('visibilitychange', function () { var was = run; run = !document.hidden; if (run && !was) { last = 0; requestAnimationFrame(tick); } });
   if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { if (e.matches) { run = false; cv.remove(); } });
 
+  // Tezlik ekran chastotasiga bog'liq emas: 60 Hz, 120 Hz yoki 144 Hz ekranda bir xil sekin yog'adi.
   function tick(t) {
     if (!run || !cv.isConnected) return;
+    var k = last ? Math.min((t - last) / 16.667, 3) : 1; last = t;
     cx.clearRect(0, 0, W, H);
-    mouse.vx *= .9; mouse.vy *= .9;
+    mouse.vx *= Math.pow(.9, k); mouse.vy *= Math.pow(.9, k);
     for (var i = 0; i < F.length; i++) {
       var f = F[i], dx = f.x - mouse.x, dy = f.y - mouse.y, d2 = dx * dx + dy * dy;
       if (d2 < R * R) {
         var d = Math.sqrt(d2) || 1, p = 1 - d / R;
-        f.ix += dx / d * p * 2.2 + mouse.vx * p * .25; f.iy += dy / d * p * 1.6 + mouse.vy * p * .25;
-        f.vr += (dx > 0 ? 1 : -1) * p * .02;
+        f.ix += (dx / d * p * 2.2 + mouse.vx * p * .25) * k; f.iy += (dy / d * p * 1.6 + mouse.vy * p * .25) * k;
+        f.vr += (dx > 0 ? 1 : -1) * p * .02 * k;
       }
-      f.ix *= .94; f.iy *= .94; f.vr *= .985; if (Math.abs(f.vr) < .004) f.vr += (Math.random() - .5) * .002;
-      f.x += Math.sin(t / 1600 + f.ph) * f.sw + f.ix; f.y += f.vy + f.iy; f.r += f.vr;
+      var dm = Math.pow(.94, k); f.ix *= dm; f.iy *= dm; f.vr *= Math.pow(.985, k); if (Math.abs(f.vr) < .002) f.vr += (Math.random() - .5) * .001;
+      f.x += (Math.sin(t / 2600 + f.ph) * f.sw + f.ix) * k; f.y += (f.vy + f.iy) * k; f.r += f.vr * k;
       if (f.y > H + 40 || f.x < -60 || f.x > W + 60) { var n = make(true); n.y = -40; F[i] = f = n; }
       cx.globalAlpha = f.a;
       if (f.big) { cx.save(); cx.translate(f.x, f.y); cx.rotate(f.r); var s = f.s * 72 / 64; cx.drawImage(flake, -s / 2, -s / 2, s, s); cx.restore(); }
