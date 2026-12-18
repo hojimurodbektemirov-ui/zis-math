@@ -25,6 +25,7 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-inner">
+        <p className="footer-word" aria-hidden>ZIS<span>—</span>math</p>
         <div className="footer-bottom">
           <nav className="partner-logos" aria-label={t('partners')}>
             {partners.map((p) => (
