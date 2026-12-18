@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { MasteryBar, MasteryChip } from '../components/Mastery'
 import { MathText } from '../components/MathText'
+import { SectionHead } from '../components/SectionHead'
 import { lessonsOf, trackById } from '../content'
 import { useLang } from '../lib/i18n'
 import { useProgress } from '../lib/progress'
@@ -55,9 +56,9 @@ export function TrackPage() {
         </section>
       )}
 
-      {track.units.map((u) => (
+      {track.units.map((u, ui) => (
         <section key={u.id} className="unit">
-          <h2>{tr(u.title)}</h2>
+          <SectionHead n={ui + 1} title={tr(u.title)} aside={t('lessons', { n: u.lessons.length })} />
           <ul className="lesson-list">
             {u.lessons.map((l) => (
               <li key={l.id}>

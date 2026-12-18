@@ -24,11 +24,11 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar-inner">
           <Link to="/" className="brand" aria-label="ZIS-math">
-            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden>
-              <path d="M16 2 4 7v8c0 7.5 5 12.5 12 15 7-2.5 12-7.5 12-15V7L16 2Z" fill="var(--sun)" />
-              <path d="M10 13h12M16 9v8M11 22l10-5" stroke="#4a1027" strokeWidth="2.4" strokeLinecap="round" />
+            <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden className="brand-mark">
+              <rect x="1" y="1" width="30" height="30" fill="var(--leaf)" stroke="var(--rule)" strokeWidth="2" />
+              <path d="M9 11h14M16 7v8M9 24l14-6" stroke="#fff" strokeWidth="2.6" strokeLinecap="square" />
             </svg>
-            <span>ZIS<b>-math</b></span>
+            <span>ZIS<b>—math</b></span>
           </Link>
           <nav className="mainnav" aria-label="Asosiy">
             <NavLink to="/" end>{t('navHome')}</NavLink>
