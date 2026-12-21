@@ -32,11 +32,12 @@ export function Layout() {
           </Link>
           <nav className="mainnav" aria-label="Asosiy">
             <NavLink to="/" end>{t('navHome')}</NavLink>
+            <NavLink to="/olimpiada"><span className="nav-dot" aria-hidden />{t('navOlympiad')}</NavLink>
             <NavLink to="/progress">{t('navProgress')}</NavLink>
             <NavLink to="/ustoz">{t('navTeacher')}</NavLink>
           </nav>
           <div className="topbar-meta">
-            {p.streak.count > 0 && <span className="chip chip-sun" title={t('streak', { n: p.streak.count })}>{p.streak.count} 🔥</span>}
+            {p.streak.count > 0 && <span className="chip chip-sun" title={t('streak', { n: p.streak.count })}>{t('streak', { n: p.streak.count })}</span>}
             <Link to="/progress" className="chip chip-user" title={p.profile.name || t('profile')}>
               <Avatar emoji={p.profile.emoji} color={p.profile.color} size={22} />
               {t('xp', { n: p.xp })}

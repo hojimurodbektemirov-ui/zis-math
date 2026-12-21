@@ -9,8 +9,12 @@ import { primaryTracks } from './primary'
 import { satTrack } from './sat'
 
 export const gradeTracks: Track[] = [...primaryTracks, ...middleTracks, ...highTracks]
-export const examTracks: Track[] = [irnTrack, olympiadTrack, msTrack, satTrack, apTrack]
-export const allTracks: Track[] = [...gradeTracks, ...examTracks]
+/** Olimpiada bo‘limi: fikrlash masalalari va IRN Respublika olimpiadasi bir joyda. */
+export const olympiadTracks: Track[] = [olympiadTrack, irnTrack]
+/** Imtihonlar: Milliy sertifikat, SAT va AP. */
+export const examTracks: Track[] = [msTrack, satTrack, apTrack]
+export const allTracks: Track[] = [...gradeTracks, ...olympiadTracks, ...examTracks]
+export const isOlympiad = (t: Track) => olympiadTracks.includes(t)
 
 export interface LessonRef { lesson: Lesson; unit: Unit; track: Track }
 export const lessonIndex = new Map<string, LessonRef>()
