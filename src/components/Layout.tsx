@@ -53,7 +53,10 @@ export function Layout() {
         </div>
       </header>
       <main id="main" className="page">
-        <Outlet />
+        {/* Sahifa almashganda kontent yumshoq paydo bo‘ladi, plakat sarlavhasi “ochiladi” */}
+        <div key={pathname} className={pathname === '/' ? 'route route-home' : 'route'}>
+          <Outlet />
+        </div>
       </main>
       <Footer />
     </>

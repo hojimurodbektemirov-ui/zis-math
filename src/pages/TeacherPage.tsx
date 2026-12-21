@@ -1,12 +1,16 @@
 import { Link } from 'react-router-dom'
+import { Medal, Poster } from '../components/Olympiad'
 import { useLang } from '../lib/i18n'
 
 export function TeacherPage() {
   const { t } = useLang()
   return (
+    <>
+      <Poster size="md" tag="Zafar International School · Matematika" title={t('navTeacher')} art={<Medal />}
+        side={<div className="poster-avatars" aria-hidden><span className="avatar">BD</span><span className="avatar">ZA</span></div>}>
+        <p className="poster-lead">SAT Math 800/800 · 100 nafar o‘quvchi 700+ · 10 yillik tajriba</p>
+      </Poster>
     <article className="teacher">
-      <nav className="crumbs"><Link to="/">{t('navHome')}</Link></nav>
-      <h1 className="teachers-title">{t('navTeacher')}</h1>
 
       <section className="teacher-card" id="baxriddin" aria-labelledby="t-bd">
         <header className="teacher-head">
@@ -62,5 +66,6 @@ export function TeacherPage() {
       <h2>Platformadagi yondashuv</h2>
       <p>ZIS-math darslari ustozlarning tizimli usuliga tayanadi: har bir mavzu qisqa qoida, yechilgan misol va bosqichma-bosqich murakkablashadigan mashqlardan iborat. Xato qilingan mavzular “Xatolar ustida ishlash” ro‘yxatiga tushadi, SAT bo‘limida esa vaqtli modul bilan haqiqiy imtihon sharoiti yaratiladi.</p>
     </article>
+    </>
   )
 }

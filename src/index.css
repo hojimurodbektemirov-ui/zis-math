@@ -669,3 +669,32 @@ html[data-theme='eye'] .keys { background: #e4d9c6; color: #33261f; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ================= Ichki sahifalar: silliq o‘tish va plakatning ochilishi (2026-12-21) =================
+   Bosh sahifa o‘zgarmaydi. Har sahifa almashganda keskin sakrash o‘rniga: kontent yumshoq ko‘tariladi,
+   (faqat ichki sahifalarda, bosh sahifa tegilmaydi) bordo diagonal chapdan sirpanib kiradi, ulkan sarlavha pastdan “chiqadi”, o‘ng tomondagi raqam/rasm paydo bo‘ladi. */
+.route { animation: route-in 420ms var(--ease) both; }
+@keyframes route-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.route:not(.route-home) .poster-diag { animation: diag-in 700ms var(--ease) both; }
+@keyframes diag-in { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } }
+.route:not(.route-home) .poster-title { animation: title-in 640ms 120ms var(--ease) both; }
+@keyframes title-in { from { opacity: 0; transform: translateY(0.35em); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 -10% 0); } }
+.route:not(.route-home) .poster-tag, .route:not(.route-home) .poster-lead, .route:not(.route-home) .hero-actions, .route:not(.route-home) .poster-progress, .route:not(.route-home) .lesson-head-meta { animation: route-in 520ms 220ms var(--ease) both; }
+.route:not(.route-home) .poster-side { animation: side-in 760ms 180ms var(--ease) both; }
+@keyframes side-in { from { opacity: 0; transform: translateX(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* Ustozlar plakati: ikki avatar */
+.poster-avatars { display: flex; justify-content: flex-end; }
+.poster-avatars .avatar { flex: 0 0 auto; width: clamp(110px, 12vw, 160px); height: clamp(110px, 12vw, 160px); font-family: 'Anton', var(--font-display); font-weight: 400; font-size: clamp(2.4rem, 4vw, 3.6rem); background: var(--leaf); color: var(--sun); border: 3px solid var(--poster-ink); box-shadow: 8px 8px 0 var(--sun); }
+.poster-avatars .avatar + .avatar { margin-left: -28px; margin-top: 56px; background: var(--sun); color: var(--poster); box-shadow: 8px 8px 0 var(--leaf); }
+.poster-num small { margin-left: 0.15em; }
+.poster + .teacher { margin-top: 40px; }
+.teacher-card { box-shadow: var(--hard); }
+.teacher-head .avatar { box-shadow: var(--hard-sm); }
+@media (max-width: 960px) { .poster-avatars { justify-content: flex-start; } }
+@media (max-width: 640px) { .poster-avatars .avatar { width: 96px; height: 96px; font-size: 2rem; } .poster-avatars .avatar + .avatar { margin-top: 32px; } }
+@media (prefers-reduced-motion: reduce) { .route, .poster-diag, .poster-title, .poster-side, .poster-tag, .poster-lead { animation: none !important; } }
+/* Ustozlar: ikki karta yonma-yon */
+.poster + .teacher { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; }
+.poster + .teacher > h2, .poster + .teacher > p { grid-column: 1 / -1; max-width: 80ch; }
+@media (max-width: 960px) { .poster + .teacher { grid-template-columns: 1fr; } }
