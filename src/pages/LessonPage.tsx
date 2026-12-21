@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Graph } from '../components/Graph'
 import { MasteryChip } from '../components/Mastery'
 import { MathText } from '../components/MathText'
+import { Medal, Pencil, Poster } from '../components/Olympiad'
 import { PracticeSession } from '../components/Practice'
 import { Projector } from '../components/Projector'
-import { lessonIndex, lessonsOf } from '../content'
+import { isOlympiad, lessonIndex, lessonsOf } from '../content'
 import { useLang } from '../lib/i18n'
 import { recordSession, useProgress } from '../lib/progress'
 import { NotFound } from './NotFound'
@@ -34,14 +35,16 @@ export function LessonPage() {
         <span aria-hidden>/</span>
         <span>{tr(unit.title)}</span>
       </nav>
-      <header className="lesson-head">
-        <h1>{tr(lesson.title)}</h1>
+      <Poster size="md" tag={`${tr(track.short)} · ${tr(unit.title)} · ${t('minutes', { n: lesson.minutes })}`} title={tr(lesson.title)}
+        art={isOlympiad(track) ? <Medal /> : <Pencil />}
+        side={<span className="poster-num poster-num-sm" aria-hidden>{String(i + 1).padStart(2, '0')}<small>/{String(all.length).padStart(2, '0')}</small></span>}>
+        <MathText as="p" className="poster-lead" text={tr(lesson.summary)} />
         <div className="lesson-head-meta">
           <MasteryChip level={lp?.mastery ?? 0} />
-          <span className="small muted">{t('minutes', { n: lesson.minutes })}</span>
-          {lp && <span className="small muted">{Math.round(lp.best * 100)}%</span>}
+          {lp && <span className="small">{Math.round(lp.best * 100)}%</span>}
+          {(lesson.id === 'g10-solids' || lesson.id === 'g11-volumes') && <Link to="/atlas" className="btn btn-quiet btn-small">{t('navAtlas')} ↗</Link>}
         </div>
-      </header>
+      </Poster>
 
       {show && <Projector lesson={lesson} title={tr(lesson.title)} onClose={() => setShow(false)} />}
       <div className="lesson-grid">

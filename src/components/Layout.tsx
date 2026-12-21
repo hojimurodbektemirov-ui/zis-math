@@ -33,6 +33,7 @@ export function Layout() {
           <nav className="mainnav" aria-label="Asosiy">
             <NavLink to="/" end>{t('navHome')}</NavLink>
             <NavLink to="/olimpiada"><span className="nav-dot" aria-hidden />{t('navOlympiad')}</NavLink>
+            <NavLink to="/atlas">{t('navAtlas')}</NavLink>
             <NavLink to="/progress">{t('navProgress')}</NavLink>
             <NavLink to="/ustoz">{t('navTeacher')}</NavLink>
           </nav>

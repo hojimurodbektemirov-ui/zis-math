@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
 import { MasteryBar, MasteryChip } from '../components/Mastery'
 import { MathText } from '../components/MathText'
+import { Medal, Pencil, Poster } from '../components/Olympiad'
+import { StarGraph } from '../components/StarGraph'
 import { SectionHead } from '../components/SectionHead'
 import { isOlympiad, lessonsOf, trackById } from '../content'
 import { useLang } from '../lib/i18n'
@@ -21,22 +23,29 @@ export function TrackPage() {
 
   return (
     <>
-      <nav className="crumbs"><Link to="/">{t('navHome')}</Link>{isOlympiad(track) && <Link to="/olimpiada">{t('navOlympiad')}</Link>}</nav>
-      <header className="track-head">
-        <div>
-          <h1>{tr(track.title)}</h1>
-          <p className="lead">{tr(track.description)}</p>
-          {isEn && <p className="muted small">{t('contentEn')}</p>}
-        </div>
-        <aside className="track-side">
+      <Poster
+        size="md"
+        tag={`N° ${track.grade ? String(track.grade).padStart(2, '0') : tr(track.short)} · ${t('lessons', { n: ls.length })}`}
+        title={tr(track.title)}
+        art={isOlympiad(track) ? <Medal /> : <Pencil />}
+        side={track.group === 'high'
+          ? <div className="poster-graph"><StarGraph start={(track.grade ?? 7) - 7} /></div>
+          : <span className="poster-num" aria-hidden>{track.grade ? String(track.grade).padStart(2, '0') : tr(track.short)}</span>}
+      >
+        <p className="poster-lead">{tr(track.description)}</p>
+        {isEn && <p className="poster-lead small">{t('contentEn')}</p>}
+        <div className="poster-progress">
           <p className="small">{t('lessonsDone', { d: done, n: ls.length })}</p>
           <MasteryBar done={done} total={ls.length} />
-          <Link to={`/l/${nextLesson.id}`} className="btn btn-primary">{done ? t('continue') : t('startLesson')}</Link>
+        </div>
+        <div className="hero-actions">
+          <Link to={`/l/${nextLesson.id}`} className="btn btn-sun">{done ? t('continue') : t('startLesson')} →</Link>
           {done === ls.length
-            ? <Link to={`/sertifikat/${track.id}`} className="btn btn-sun">{t('certGet')}</Link>
-            : <p className="muted small">{t('certLocked')}</p>}
-        </aside>
-      </header>
+            ? <Link to={`/sertifikat/${track.id}`} className="btn btn-quiet">{t('certGet')}</Link>
+            : <span className="poster-lead small">{t('certLocked')}</span>}
+          {(track.id === 'g10' || track.id === 'g11') && <Link to="/atlas" className="btn btn-quiet">{t('navAtlas')} ↗</Link>}
+        </div>
+      </Poster>
 
       {track.exam && (
         <section className="exam-cta">

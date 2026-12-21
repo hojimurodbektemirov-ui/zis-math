@@ -6,6 +6,7 @@ import { ExamPage } from './pages/ExamPage'
 import { HomePage } from './pages/HomePage'
 import { LessonPage } from './pages/LessonPage'
 import { OlympiadPage } from './pages/OlympiadPage'
+import { AtlasPage } from './pages/AtlasPage'
 import { NotFound } from './pages/NotFound'
 import { ProgressPage } from './pages/ProgressPage'
 import { TeacherPage } from './pages/TeacherPage'
@@ -18,6 +19,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
+            <Route path="atlas" element={<AtlasPage />} />
             <Route path="olimpiada" element={<OlympiadPage />} />
             <Route path="t/:trackId" element={<TrackPage />} />
             <Route path="l/:lessonId" element={<LessonPage />} />
