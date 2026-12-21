@@ -669,3 +669,191 @@ html[data-theme='eye'] .keys { background: #e4d9c6; color: #33261f; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ================= Ichki sahifalar: silliq o‘tish va plakatning ochilishi (2026-12-21) =================
+   Bosh sahifa o‘zgarmaydi. Har sahifa almashganda keskin sakrash o‘rniga: kontent yumshoq ko‘tariladi,
+   (faqat ichki sahifalarda, bosh sahifa tegilmaydi) bordo diagonal chapdan sirpanib kiradi, ulkan sarlavha pastdan “chiqadi”, o‘ng tomondagi raqam/rasm paydo bo‘ladi. */
+.route { animation: route-in 420ms var(--ease) both; }
+@keyframes route-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.route:not(.route-home) .poster-diag { animation: diag-in 700ms var(--ease) both; }
+@keyframes diag-in { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } }
+.route:not(.route-home) .poster-title { animation: title-in 640ms 120ms var(--ease) both; }
+@keyframes title-in { from { opacity: 0; transform: translateY(0.35em); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 -10% 0); } }
+.route:not(.route-home) .poster-tag, .route:not(.route-home) .poster-lead, .route:not(.route-home) .hero-actions, .route:not(.route-home) .poster-progress, .route:not(.route-home) .lesson-head-meta { animation: route-in 520ms 220ms var(--ease) both; }
+.route:not(.route-home) .poster-side { animation: side-in 760ms 180ms var(--ease) both; }
+@keyframes side-in { from { opacity: 0; transform: translateX(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* Ustozlar plakati: ikki avatar */
+.poster-avatars { display: flex; justify-content: flex-end; }
+.poster-avatars .avatar { flex: 0 0 auto; width: clamp(110px, 12vw, 160px); height: clamp(110px, 12vw, 160px); font-family: 'Anton', var(--font-display); font-weight: 400; font-size: clamp(2.4rem, 4vw, 3.6rem); background: var(--leaf); color: var(--sun); border: 3px solid var(--poster-ink); box-shadow: 8px 8px 0 var(--sun); }
+.poster-avatars .avatar + .avatar { margin-left: -28px; margin-top: 56px; background: var(--sun); color: var(--poster); box-shadow: 8px 8px 0 var(--leaf); }
+.poster-num small { margin-left: 0.15em; }
+.poster + .teacher { margin-top: 40px; }
+.teacher-card { box-shadow: var(--hard); }
+.teacher-head .avatar { box-shadow: var(--hard-sm); }
+@media (max-width: 960px) { .poster-avatars { justify-content: flex-start; } }
+@media (max-width: 640px) { .poster-avatars .avatar { width: 96px; height: 96px; font-size: 2rem; } .poster-avatars .avatar + .avatar { margin-top: 32px; } }
+@media (prefers-reduced-motion: reduce) { .route, .poster-diag, .poster-title, .poster-side, .poster-tag, .poster-lead { animation: none !important; } }
+/* Ustozlar: ikki karta yonma-yon */
+.poster + .teacher { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; align-items: start; }
+.poster + .teacher > h2, .poster + .teacher > p { grid-column: 1 / -1; max-width: 80ch; }
+@media (max-width: 960px) { .poster + .teacher { grid-template-columns: 1fr; } }
+
+/* ======================= “Qog‘oz to‘lqinlari” (2026-dekabr, yakuniy) =======================
+   Ilhom: Scrolltide “Flat Tide” va “Paper Canyon” shaderlari, “Kopje” va “Tourage” sahifalari,
+   menyu — navbar.gallery’dagi JT Studio. Iliq qog‘oz fon, qatlamli kesilgan qog‘oz to‘lqinlar,
+   Fraunces serif sarlavhalar, yumshoq “qog‘oz uyumi” soyalari. Qora qalin ramkalar yo‘q. */
+:root {
+  --paper: #f5ede0; --card: #fffaf1; --ink: #2b1e1a; --ink-2: #6b5a50; --rule: #e3d6c3; --line: #eadfcd;
+  --forest: #2b1e1a; --forest-2: #4a3a33;
+  --leaf: #a3164a; --leaf-hover: #87103b; --leaf-wash: #f6dfe3; --accent: #a3164a;
+  --sun: #f2b630; --sun-wash: #fbecc6; --tide: #1f3a5f; --ember: #e2703a;
+  --bar: #2b1e1a; --on-bar: #fffaf1; --on-bar-2: #d8cbbb; --graph-grid: #ece2d2;
+  --w1: #f2b630; --w2: #e2703a; --w3: #a3164a; --w4: #1f3a5f; --w5: #f5ede0;
+  --font-display: 'Fraunces', Georgia, serif;
+  --bw: 1px; --r: 20px;
+  --hard: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 0 #eadcc6, 0 4px 0 #e3d2b8, 0 18px 34px -18px rgba(70, 35, 20, 0.35);
+  --hard-sm: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 0 #e6d7c0, 0 10px 22px -14px rgba(70, 35, 20, 0.3);
+  --shadow: var(--hard-sm); --dur: 220ms;
+  background-image: radial-gradient(rgba(120, 80, 40, 0.06) 1px, transparent 1.3px); background-size: 5px 5px;
+}
+html[data-theme='eye'] {
+  --paper: #efe4cf; --card: #f8f0df; --ink: #33261f; --ink-2: #6a5547; --rule: #ddcdb3; --line: #e2d4bc;
+  --w1: #dcae4a; --w2: #c9774b; --w3: #8a2c4a; --w4: #35506b; --w5: #efe4cf; --tide: #35506b;
+}
+html[data-theme='dark'] {
+  --paper: #121826; --card: #1a2233; --ink: #f3ebdf; --ink-2: #b4aa9c; --rule: #2b3447; --line: #263044;
+  --forest: #f3ebdf; --forest-2: #d8cfc2; --leaf: #e04a7f; --leaf-hover: #c93a6d; --leaf-wash: #331a2a; --accent: #ff86ad;
+  --sun: #f2b630; --sun-wash: #2e2610; --tide: #9cc3ff;
+  --bar: #f3ebdf; --on-bar: #121826; --graph-grid: #232c3e;
+  --w1: #f2b630; --w2: #d9653a; --w3: #a3164a; --w4: #24395c; --w5: #121826;
+  --hard: 0 2px 0 #0d121d, 0 4px 0 #0a0e17, 0 18px 34px -18px rgba(0, 0, 0, 0.8);
+  --hard-sm: 0 2px 0 #0d121d, 0 10px 22px -14px rgba(0, 0, 0, 0.7);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1.3px);
+}
+
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; font-variation-settings: 'opsz' 96; }
+h1, .sec-head h2 { text-transform: none; font-weight: 800; }
+h3 { font-weight: 650; }
+.mono, .idx { letter-spacing: 0.08em; }
+
+/* menyu: JT Studio uslubida — yengil, suzuvchi, faol bo‘lim ostida qog‘oz “tasma” */
+.topbar { background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+.brand { font-family: var(--font-display); text-transform: none; font-weight: 800; letter-spacing: -0.02em; font-size: 1.3rem; }
+.brand span { font-variation-settings: 'opsz' 144; }
+.brand-mark rect { rx: 8; }
+.mainnav { gap: 2px; padding: 4px; border: 1px solid var(--rule); background: var(--card); box-shadow: var(--hard-sm); }
+.mainnav a { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: 0.93rem; font-weight: 500; color: var(--ink-2); padding: 7px 14px; }
+.mainnav a:hover { background: var(--paper); color: var(--ink); }
+.mainnav a.active { background: var(--ink); color: var(--card); }
+.chip, .lang, .theme-switch { border: 1px solid var(--rule); box-shadow: none; }
+.lang button + button { border-left: 1px solid var(--rule); }
+
+/* tugmalar */
+.btn { border: 1px solid var(--rule); border-radius: 999px; box-shadow: 0 2px 0 var(--rule); font-family: var(--font-body); text-transform: none; letter-spacing: 0; transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--rule), 0 12px 20px -12px rgba(70, 35, 20, 0.4); }
+.btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--rule); }
+.btn-primary { background: var(--leaf); border-color: var(--leaf); color: #fff; box-shadow: 0 3px 0 #6e0d31; }
+.btn-primary:hover { box-shadow: 0 5px 0 #6e0d31, 0 14px 22px -12px rgba(163, 22, 74, 0.6); }
+.btn-sun { background: var(--sun); border-color: #d99a12; color: #2b1e1a; box-shadow: 0 3px 0 #c58a0c; }
+.btn-sun:hover { box-shadow: 0 5px 0 #c58a0c, 0 14px 22px -12px rgba(200, 140, 10, 0.6); }
+
+/* kartalar — qog‘oz varaqlar */
+:is(.path, .profile, .teacher-card, .session, .exercise, .theory, .example, .rule, .practice, .poster-card, .daily, .daily-oly, .exam, .atlas-stage, .atlas-info, .cert, .empty, .next-lesson, .review-list, .exam-result, .hero-try, .grade-tile, .teacher-teaser, .oly-teaser, .keys-board-wrap, .graph, .topic, .stats > *) { border-radius: var(--r); }
+:is(.text-input, .choice, .key, .atlas-item, .mastery, .avatar) { border-radius: 12px; }
+.text-input { border: 1px solid var(--rule); background: var(--paper); }
+
+/* bo‘lim sarlavhasi */
+.sec-head { border-bottom: 0; padding-bottom: 0; align-items: center; }
+.sec-head h2 { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3.2rem); }
+.sec-head .idx { border: 0; border-radius: 999px; padding: 6px 10px; background: var(--leaf-wash); transform: none; }
+.sec-head::after { content: ''; flex: 1; height: 12px; margin-left: 8px; background: radial-gradient(circle at 6px 6px, var(--rule) 2px, transparent 2.5px) 0 0 / 14px 12px repeat-x; }
+.sec-head .sec-aside { order: 3; }
+
+/* ---------- plakat → qog‘oz to‘lqinli sahna ---------- */
+.poster { background: var(--paper); color: var(--ink); border-bottom: 0; padding-top: 72px; padding-bottom: clamp(150px, 16vw, 230px); }
+.poster-md { padding-top: 56px; padding-bottom: clamp(120px, 12vw, 170px); }
+.poster::before { content: ''; position: absolute; inset: 0; background: radial-gradient(800px 380px at 82% 10%, rgba(242, 182, 48, 0.22), transparent 70%), radial-gradient(600px 300px at 8% 0%, rgba(163, 22, 74, 0.08), transparent 70%); pointer-events: none; }
+.paper-waves { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: clamp(150px, 18vw, 260px); overflow: visible; }
+.poster-md .paper-waves { height: clamp(110px, 13vw, 180px); }
+.pw { animation: pw-drift linear infinite; will-change: transform; }
+.pw-2, .pw-4 { animation-direction: reverse; }
+@keyframes pw-drift { to { transform: translateX(-1200px); } }
+.poster-inner { padding-left: 0; z-index: 2; }
+.poster-tag { color: var(--leaf); }
+.poster-title { font-family: var(--font-display); text-transform: none; font-weight: 800; color: var(--ink); letter-spacing: -0.035em; line-height: 0.98; font-size: clamp(2.8rem, 1.6rem + 4.6vw, 6.2rem); font-variation-settings: 'opsz' 144; overflow-wrap: normal; }
+.poster-title-md { font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.8rem); }
+.poster-lead, .poster-foot { color: var(--ink-2); }
+.poster-num { color: var(--leaf); -webkit-text-stroke: 0; font-family: var(--font-display); font-weight: 800; }
+.poster-num small { color: var(--ink-2); -webkit-text-stroke: 0; }
+.poster-tabs { background: var(--card); border: 1px solid var(--rule); box-shadow: var(--hard-sm); }
+.ptab { color: var(--ink-2); }
+.ptab:hover { background: var(--paper); color: var(--ink); }
+.ptab-on, .ptab-on:hover { background: var(--ink); color: var(--card); }
+.poster .btn-quiet { background: var(--card); color: var(--ink); border-color: var(--rule); box-shadow: 0 2px 0 var(--rule); }
+.poster .hero-try, .poster-card { background: var(--card); color: var(--ink); border: 1px solid var(--rule); box-shadow: var(--hard); transform: rotate(-0.6deg); }
+.poster-card { transform: rotate(0.6deg); }
+.poster .hero-try:hover, .poster-card:hover { transform: none; }
+.poster-avatars .avatar { border: 0; border-radius: 28px; font-family: var(--font-display); font-weight: 800; box-shadow: var(--hard); }
+.poster-avatars .avatar + .avatar { color: #2b1e1a; box-shadow: var(--hard); }
+html[data-theme='dark'] .poster .hero-try { box-shadow: var(--hard); }
+
+/* split-flap → qog‘oz yorliqlar */
+.flap-ch { background: var(--leaf); color: #fff; box-shadow: 0 2px 0 #6e0d31; border-radius: 4px; }
+
+/* sinovlar tablosi — daftardagi jadval */
+.board { background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; box-shadow: var(--hard); padding: 6px 0; }
+.board-head { color: var(--ink-2); border-color: var(--line); }
+.board-row { border-color: var(--line); }
+:is(.board-title, .board-fmt, .board-no) { color: var(--ink-2); }
+.board-go { color: var(--leaf); }
+.board-row:hover { background: var(--sun-wash); color: var(--ink); }
+.board-row:hover :is(.board-title, .board-no, .board-fmt) { color: var(--ink); }
+.board-row:hover .board-go { color: var(--leaf); }
+.board-row:hover .flap-ch { background: var(--leaf); }
+
+/* lenta */
+.marquee { background: var(--tide); color: #fffaf1; border: 0; }
+.marquee span::after { color: var(--sun); }
+html[data-theme='dark'] .marquee { background: #1d2a44; }
+
+/* statistikalar */
+.stats { border: 0; gap: 14px; }
+.stats > * { border: 1px solid var(--rule) !important; background: var(--card); box-shadow: var(--hard-sm); }
+.stats > :first-child { background: var(--sun); border-color: #d99a12 !important; color: #2b1e1a; }
+
+/* sinf plitkalari: har biri o‘z to‘lqin rangida */
+.grade-tile { border: 1px solid var(--rule); box-shadow: var(--hard-sm); transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.grade-tile:hover { transform: translateY(-4px) rotate(-0.5deg); box-shadow: var(--hard); }
+.grade-num { font-family: var(--font-display); font-weight: 800; }
+
+.teacher-teaser { background: var(--tide); border: 0; box-shadow: var(--hard); }
+.teacher-teaser .idx { border: 0; border-radius: 999px; }
+
+/* sahifalar orasida: qog‘oz varag‘i yumshoq tushadi */
+.route { animation: paper-in 520ms var(--ease) both; }
+@keyframes paper-in { from { opacity: 0; transform: translateY(14px); } }
+.route:not(.route-home) .poster-diag { display: none; }
+
+/* futer */
+.footer { background: var(--tide); color: #f5ede0; border-top: 0; }
+html[data-theme='dark'] .footer { background: #0b101b; }
+
+@media (max-width: 720px) {
+  .poster { padding-top: 40px; }
+  .poster .hero-try, .poster-card { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pw, .route { animation: none !important; } }
+.poster .btn { --rule: inherit; }
+.poster-title { letter-spacing: -0.025em; word-spacing: 0.04em; }
+@media (max-width: 960px) { .poster-inner { grid-template-columns: minmax(0, 1fr); } .poster-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+.footer-word { color: #f5ede0; border-color: rgba(245, 237, 224, 0.2); text-transform: none; letter-spacing: -0.04em; font-weight: 800; }
+.footer-word span { color: var(--sun); }
+.footer :is(a, .muted, p, small) { color: #e9dccb; }
+.teacher-teaser h2 { text-transform: none; }
+:is(.practice, .daily-oly, .exam-cta, .cert) { box-shadow: var(--hard); border: 1px solid var(--rule); }
+.exam-cta { background: var(--tide); color: #fffaf1; border: 0; border-radius: var(--r); }
+.cert { border-radius: 8px; outline-color: var(--sun); }
+.grade-num { text-shadow: none; font-variation-settings: 'opsz' 144; }
+:is(.input-row input, .text-input):focus { box-shadow: 0 0 0 3px var(--sun-wash), 0 0 0 1px var(--sun); border-color: var(--sun); }
+.footer .dev-by, .footer .dev-by * { color: #e9dccb; }
