@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 export type Theme = 'light' | 'eye' | 'dark'
 export const THEMES: Theme[] = ['light', 'eye', 'dark']
 const KEY = 'zis-math:theme'
-const BAR: Record<Theme, string> = { light: '#f1ede4', eye: '#ebe1cf', dark: '#0d0b0c' }
+const BAR: Record<Theme, string> = { light: '#ffffff', eye: '#f3ead9', dark: '#131f24' }
 
 const listeners = new Set<() => void>()
 export function getTheme(): Theme {

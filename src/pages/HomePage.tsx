@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ExerciseCard } from '../components/Practice'
 import { DailyCard } from '../components/DailyCard'
 import { MasteryBar } from '../components/Mastery'
-import { Poster, TestBoard, useBoardRows } from '../components/Olympiad'
+import { TestBoard, useBoardRows } from '../components/Olympiad'
 import { SectionHead } from '../components/SectionHead'
 import { allTracks, examTracks, gradeTracks, lessonIndex, lessonsOf } from '../content'
 import { useLang } from '../lib/i18n'
@@ -11,10 +11,20 @@ import { useProgress } from '../lib/progress'
 import { seeded } from '../lib/rng'
 import { instantiate } from '../lib/session'
 
+/** Bosh sahifadagi suzuvchi geometrik shakllar (bezak). */
+function Shapes() {
+  return (
+    <div className="shapes" aria-hidden>
+      <svg className="sh sh-1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" /></svg>
+      <svg className="sh sh-2" viewBox="0 0 100 100"><polygon points="50,6 96,90 4,90" /></svg>
+      <svg className="sh sh-3" viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="18" /></svg>
+      <svg className="sh sh-4" viewBox="0 0 100 100"><path d="M10 50h80M50 10v80" /></svg>
+    </div>
+  )
+}
+
 const heroLessons = ['g2-add-100', 'a7-formulas', 'a8-quadratic', 'ol-modular']
 
-/** Yuguruvchi lenta: platformadagi mavzulardan mashhur formulalar. */
-const formulas = ['a² + b² = c²', 'x = (−b ± √D) / 2a', 'sin²α + cos²α = 1', 'eⁱᵖ + 1 = 0', '∑ 1/n² = π²/6', 'logₐ(xy) = logₐx + logₐy', '(a + b)² = a² + 2ab + b²', 'S = πr²', "f′(x) = lim (f(x+h) − f(x)) / h", 'n! = 1·2·3·…·n']
 
 /** HashRouter ishlatilgani uchun “#id” havolalari o‘rniga sahifa ichida silliq aylantiramiz. */
 const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -38,38 +48,33 @@ export function HomePage() {
 
   return (
     <>
-      <Poster
-        tag={t('posterTag')}
-        title={t('posterTitle')}
-        side={
-          <div className="hero-try">
-            <div className="hero-try-head">
-              <span className="mono">{t('heroTry')}</span>
-              <Link to={`/l/${ex.ref.lesson.id}`} className="muted small">{tr(ex.ref.track.title)}: {tr(ex.ref.lesson.title)}</Link>
-            </div>
-            <ExerciseCard key={n} ex={ex.ex} index={0} total={1} onResolved={() => {}} autoFocus={false} />
-            <button className="btn btn-quiet btn-small" onClick={() => setN(n + 1)}>{t('newProblem')} <span aria-hidden>↻</span></button>
+      <section className="hero">
+        <Shapes />
+        <div className="hero-copy">
+          <span className="hero-badge">{t('posterTag').replace(/^N° 01 · /, '')}</span>
+          <h1 className="hero-title">{t('heroTitle')}</h1>
+          <p className="lead">{t('heroLead')}</p>
+          <div className="hero-actions">
+            <button type="button" className="btn btn-primary btn-big" onClick={() => scrollToId('grades')}>{t('pickGrade')}</button>
+            <Link to="/olimpiada" className="btn btn-quiet btn-big">{t('navOlympiad')}</Link>
           </div>
-        }
-      >
-        <p className="poster-lead">{t('posterLead')}</p>
-        <div className="poster-tabs" role="group" aria-label={t('navTracks')}>
-          <button type="button" className="ptab" onClick={() => scrollToId('grades')}>1–4 · 5–6 · 7–11</button>
-          <Link to="/olimpiada" className="ptab ptab-on"><span className="nav-dot" aria-hidden />{t('navOlympiad')} · IRN</Link>
-          <button type="button" className="ptab" onClick={() => scrollToId('exams')}>{t('navExams')}</button>
+          <ul className="hero-links" aria-label={t('navTracks')}>
+            <li><button type="button" onClick={() => scrollToId('grades')}>1–4</button></li>
+            <li><button type="button" onClick={() => scrollToId('grades')}>5–6</button></li>
+            <li><button type="button" onClick={() => scrollToId('grades')}>7–11</button></li>
+            <li><Link to="/olimpiada">IRN</Link></li>
+            <li><button type="button" onClick={() => scrollToId('exams')}>SAT · AP</button></li>
+          </ul>
         </div>
-        <div className="hero-actions">
-          <button type="button" className="btn btn-sun" onClick={() => scrollToId('grades')}>{t('pickGrade')} <span aria-hidden>↓</span></button>
-          <Link to="/olimpiada" className="btn btn-quiet">{t('navOlympiad')}</Link>
+        <div className="hero-try">
+          <div className="hero-try-head">
+            <span className="hero-try-label">{t('heroTry')}</span>
+            <Link to={`/l/${ex.ref.lesson.id}`} className="muted small">{tr(ex.ref.track.title)}: {tr(ex.ref.lesson.title)}</Link>
+          </div>
+          <ExerciseCard key={n} ex={ex.ex} index={0} total={1} onResolved={() => {}} autoFocus={false} />
+          <button className="btn btn-quiet btn-small" onClick={() => setN(n + 1)}>{t('newProblem')} <span aria-hidden>↻</span></button>
         </div>
-        <span className="poster-foot mono">{t('posterFoot')}</span>
-      </Poster>
-
-      <div className="marquee" aria-hidden>
-        <div className="marquee-track">
-          {formulas.concat(formulas).map((f, i) => <span key={i}>{f}</span>)}
-        </div>
-      </div>
+      </section>
 
       <DailyCard />
 
@@ -129,7 +134,6 @@ export function HomePage() {
 
       <section className="section teacher-teaser">
         <div>
-          <span className="idx mono">04</span>
           <h2>{t('navTeacher')}</h2>
           <p><b>Baxriddin Davlatmurodov</b>: matematika va SAT Math ustozi, SAT Math 800/800. 100 nafar o‘quvchini SAT Math’da 700+ natijaga olib chiqqan.</p>
           <p><b>Zarinabonu Alijonova</b>: 1-toifali matematika o‘qituvchisi, 10 yillik tajriba, xalqaro SAT sertifikati sohibi.</p>

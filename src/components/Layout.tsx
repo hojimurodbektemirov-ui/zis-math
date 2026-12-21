@@ -17,7 +17,7 @@ export function Layout() {
   const { t, lang, setLang } = useLang()
   const p = useProgress()
   const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
   return (
     <>
       <a className="skip" href="#main">Asosiy qismga o‘tish</a>
@@ -25,8 +25,9 @@ export function Layout() {
         <div className="topbar-inner">
           <Link to="/" className="brand" aria-label="ZIS-math">
             <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden className="brand-mark">
-              <rect x="1" y="1" width="30" height="30" fill="var(--leaf)" stroke="var(--rule)" strokeWidth="2" />
-              <path d="M9 11h14M16 7v8M9 24l14-6" stroke="#fff" strokeWidth="2.6" strokeLinecap="square" />
+              <rect x="1" y="3" width="30" height="28" rx="9" fill="var(--leaf-dark)" />
+              <rect x="1" y="1" width="30" height="28" rx="9" fill="var(--leaf)" />
+              <path d="M9 10h14M16 6v8M9 23l14-6" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" />
             </svg>
             <span>ZIS<b>—math</b></span>
           </Link>
@@ -52,7 +53,10 @@ export function Layout() {
         </div>
       </header>
       <main id="main" className="page">
-        <Outlet />
+        {/* Har sahifa almashganda kontent yumshoq paydo bo‘ladi — keskin “boshqa oyna” sakrashi yo‘q */}
+        <div key={pathname} className="route">
+          <Outlet />
+        </div>
       </main>
       <Footer />
     </>
