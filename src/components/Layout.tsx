@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useProgress } from '../lib/progress'
@@ -18,14 +18,6 @@ export function Layout() {
   const p = useProgress()
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
-  // Ichki sahifalar uchun 3 ta dizayn yo‘nalishi (tanlov uchun ko‘rinish). Bosh sahifa o‘zgarmaydi.
-  const [skin, setSkin] = useState(() => localStorage.getItem('zis-math:skin') || 'a')
-  const home = pathname === '/'
-  useEffect(() => {
-    localStorage.setItem('zis-math:skin', skin)
-    if (home) delete document.documentElement.dataset.skin
-    else document.documentElement.dataset.skin = skin
-  }, [skin, home])
   return (
     <>
       <a className="skip" href="#main">Asosiy qismga o‘tish</a>
@@ -67,14 +59,6 @@ export function Layout() {
         </div>
       </main>
       <Footer />
-      {!home && (
-        <div className="skin-pick" role="group" aria-label="Dizayn yo‘nalishi">
-          <span className="mono">Dizayn</span>
-          {[['a', 'A · Yorug‘'], ['b', 'B · Tungi'], ['c', 'C · Daftar']].map(([id, label]) => (
-            <button key={id} aria-pressed={skin === id} onClick={() => setSkin(id)}>{label}</button>
-          ))}
-        </div>
-      )}
     </>
   )
 }
