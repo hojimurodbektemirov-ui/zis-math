@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { MasteryBar, MasteryChip } from '../components/Mastery'
 import { MathText } from '../components/MathText'
 import { SectionHead } from '../components/SectionHead'
-import { lessonsOf, trackById } from '../content'
+import { isOlympiad, lessonsOf, trackById } from '../content'
 import { useLang } from '../lib/i18n'
 import { useProgress } from '../lib/progress'
 import { NotFound } from './NotFound'
@@ -21,7 +21,7 @@ export function TrackPage() {
 
   return (
     <>
-      <nav className="crumbs"><Link to="/">{t('navHome')}</Link></nav>
+      <nav className="crumbs"><Link to="/">{t('navHome')}</Link>{isOlympiad(track) && <Link to="/olimpiada">{t('navOlympiad')}</Link>}</nav>
       <header className="track-head">
         <div>
           <h1>{tr(track.title)}</h1>

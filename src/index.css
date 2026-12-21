@@ -402,6 +402,95 @@ html[data-theme='dark'] .hero-try { box-shadow: 10px 10px 0 var(--leaf); }
 .avatar-row .swatch { width: 32px; height: 32px; }
 .avatar-emoji { flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: 50%; line-height: 1; }
 
+
+/* ================= B variant: “Plakat-chaqiriq” (2026-dekabr) =================
+   Scrolltide’dagi “Boss being a boss” plakatidan: qorong‘i fon, chap tomonda bordo diagonal,
+   ulkan ixcham (Anton) sarlavha, pill ko‘rinishidagi tablar va qalam. navbar.gallery’dan: pill-navbar. */
+:root { --poster: #151316; --poster-2: #232026; --poster-ink: #f4efe6; --poster-ink-2: #cfc8bd; --poster-hot: #ff5c85; --pill: 999px; }
+html[data-theme='eye'] { --poster: #33261f; --poster-2: #45352b; --poster-ink: #f8efe1; --poster-ink-2: #dccbb6; --poster-hot: #f0a0b4; }
+html[data-theme='dark'] { --poster: #17131a; --poster-2: #241e27; --poster-hot: #ff7aa8; }
+
+.btn, .chip, .lang, .theme-switch { border-radius: var(--pill); }
+.lang button:first-child { padding-left: 12px; } .lang button:last-child { padding-right: 12px; }
+
+/* pill-navbar */
+.mainnav { gap: 2px; padding: 4px; border: var(--bw) solid var(--rule); border-radius: var(--pill); background: var(--card); }
+.mainnav a { border: 0; border-radius: var(--pill); padding: 7px 14px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.mainnav a:hover { background: var(--paper); border: 0; }
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); flex: none; }
+.mainnav a.active .nav-dot, .ptab-on .nav-dot { background: var(--sun); }
+
+/* plakat */
+.poster { position: relative; margin: -32px calc(50% - 50vw) 0; padding: 64px max(24px, calc(50vw - 620px)) 56px; background: var(--poster); color: var(--poster-ink); overflow: hidden; border-bottom: var(--bw) solid var(--rule); }
+.poster-diag { position: absolute; inset: 0; background: var(--leaf); clip-path: polygon(0 0, 13% 0, 3% 100%, 0 100%); }
+.poster-pencil { position: absolute; left: max(10px, calc(50vw - 760px)); bottom: -30px; width: 96px; transform: rotate(-28deg); transform-origin: bottom; animation: pencil 6s var(--ease) infinite; }
+.poster-medal { width: 120px; bottom: 30px; transform: rotate(-10deg); }
+@keyframes pencil { 50% { transform: rotate(-22deg) translateY(-10px); } }
+.poster-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-left: clamp(0px, 9vw, 140px); }
+.poster-tag { color: var(--sun); letter-spacing: 0.12em; }
+.poster-title { margin: 14px 0 18px; font-family: 'Anton', var(--font-display); font-weight: 400; font-size: clamp(3.2rem, 1.6rem + 6.6vw, 8.6rem); line-height: 0.9; letter-spacing: 0; text-transform: uppercase; color: var(--poster-hot); overflow-wrap: break-word; }
+.poster-lead { color: var(--poster-ink-2); max-width: 52ch; font-size: 1.06rem; }
+.poster-foot { display: block; margin-top: 26px; color: var(--poster-ink-2); letter-spacing: 0.14em; }
+.poster .hero-actions { margin-top: 18px; }
+.poster .btn { --rule: #0b0a0c; }
+.poster .btn-quiet { background: var(--poster-2); color: var(--poster-ink); border-color: var(--poster-ink); box-shadow: 3px 3px 0 var(--poster-ink); }
+.poster-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; margin-top: 18px; width: fit-content; max-width: 100%; border-radius: var(--pill); background: var(--poster-2); }
+.ptab { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--pill); background: transparent; color: var(--poster-ink-2); font: inherit; font-size: 0.9rem; text-decoration: none; cursor: pointer; }
+.ptab:hover { color: var(--poster-ink); background: rgba(255, 255, 255, 0.06); }
+.ptab-on { background: var(--poster-ink); color: var(--poster); font-weight: 700; }
+.ptab-on:hover { background: #fff; color: #111014; }
+.poster .hero-try { color: var(--ink); box-shadow: 10px 10px 0 var(--sun); }
+.poster-card { display: grid; gap: 12px; padding: 22px; background: var(--card); color: var(--ink); border: var(--bw) solid #0b0a0c; box-shadow: 10px 10px 0 var(--sun); }
+.poster-card .mbar { border-color: var(--rule); }
+
+/* split-flap harflar */
+.flap { display: inline-flex; gap: 2px; perspective: 400px; }
+.flap-ch { display: inline-block; min-width: 0.78em; padding: 0.12em 0.06em; text-align: center; background: #26222a; color: var(--sun); font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; line-height: 1.2; border-radius: 3px; box-shadow: inset 0 -1px 0 #0b0a0c, inset 0 50% 0 rgba(255, 255, 255, 0.03); animation: flap 0.42s var(--ease) both; transform-origin: 50% 50%; }
+@keyframes flap { from { transform: rotateX(90deg); opacity: 0.2; } to { transform: rotateX(0); opacity: 1; } }
+
+/* sinovlar tablosi (Scrolltide “LAST TRAIN”) */
+.board { background: #141215; color: #f1ece1; border: var(--bw) solid var(--rule); box-shadow: 8px 8px 0 var(--sun); padding: 8px 0; }
+.board-head, .board-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px 110px; gap: 12px; align-items: center; padding: 0 18px; }
+.board-head { padding-block: 8px 10px; color: var(--sun); font-size: 0.7rem; border-bottom: 1px solid #2e2a31; }
+.board-rows { list-style: none; margin: 0; padding: 0; }
+.board-row { min-height: 58px; color: inherit; text-decoration: none; border-bottom: 1px solid #2e2a31; transition: background var(--dur) var(--ease); }
+.board-rows li:last-child .board-row { border-bottom: 0; }
+.board-row:hover { background: #f2b630; color: #141215; }
+.board-row:hover .flap-ch { background: #141215; }
+.board-no { color: #9d968c; }
+.board-main { display: flex; align-items: center; gap: 14px; min-width: 0; flex-wrap: wrap; }
+.board-title { font-size: 0.92rem; color: #cfc8bd; }
+.board-row:hover .board-title, .board-row:hover .board-no { color: #141215; }
+.board-fmt { color: #cfc8bd; }
+.board-go { justify-self: end; color: var(--sun); white-space: nowrap; }
+.board-row:hover .board-go, .board-row:hover .board-fmt { color: #141215; }
+.board-compact .board-head, .board-compact .board-row { grid-template-columns: 40px minmax(0, 1fr) 90px; }
+.board-compact .board-fmt { display: none; }
+
+.oly-teaser { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; align-items: center; }
+.oly-teaser-copy .lead { margin-bottom: 22px; }
+
+/* kun masalasi */
+.daily-oly { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px; align-items: start; padding: 28px; background: var(--card); border: var(--bw) solid var(--rule); box-shadow: 8px 8px 0 var(--leaf); }
+.daily-oly-head h2 { font-size: clamp(1.6rem, 1.1rem + 2vw, 2.8rem); font-weight: 900; text-transform: uppercase; margin: 6px 0 10px; }
+.daily-oly-head .mono { color: var(--leaf); }
+.daily-oly .exercise { border: 0; padding: 0; box-shadow: none; }
+
+/* bosqichlar yo‘li */
+.paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.path { padding: 22px; background: var(--card); border: var(--bw) solid var(--rule); box-shadow: var(--hard-sm); }
+.path-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: s; }
+.path-steps-2 { grid-template-columns: 1fr; gap: 10px; }
+.path-steps li { position: relative; display: grid; gap: 6px; padding: 12px 12px 12px 0; font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; border-top: 4px solid var(--leaf); }
+.path-steps li:last-child { border-top-color: var(--sun); }
+.path-steps-2 li { font-family: var(--font-body); font-weight: 500; border-top-width: 2px; }
+.path-steps .mono { color: var(--leaf); }
+
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px; margin-top: 18px; }
+.topic { display: grid; gap: 12px; align-content: start; }
+.topic h3 { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; }
+.topic .btn { justify-self: start; }
+
 /* ---------- sertifikat ---------- */
 .cert-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
 .cert { max-width: 840px; margin: 0 auto; text-align: center; padding: 56px 40px; background: var(--card); border: 3px solid var(--rule); outline: 2px solid var(--leaf); outline-offset: -14px; box-shadow: 12px 12px 0 var(--sun); }
@@ -448,6 +537,23 @@ html[data-theme='dark'] .hero-try { box-shadow: 10px 10px 0 var(--leaf); }
   .exam-bar { top: 0; padding: 10px 14px; gap: 8px; }
   .profile { flex-direction: column; }
   .footer-bottom, .footer-meta { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 960px) {
+  .poster-inner, .oly-teaser, .daily-oly, .paths { grid-template-columns: 1fr; }
+  .poster-inner { padding-left: 0; gap: 36px; }
+  .poster-diag { clip-path: polygon(0 0, 100% 0, 100% 10px, 0 46px); }
+  .poster-pencil { display: none; }
+}
+@media (max-width: 640px) {
+  .poster { margin-top: -20px; padding: 56px 14px 40px; }
+  .mainnav { border-radius: 22px; }
+  .board-head, .board-row { grid-template-columns: 30px minmax(0, 1fr) 24px; padding: 0 12px; }
+  .board-go-t { display: none; }
+  .poster-tabs { flex-wrap: nowrap; overflow-x: auto; border-radius: 26px; }
+  .ptab { white-space: nowrap; }
+  .board-head .board-fmt, .board-row .board-fmt { display: none; }
+  .path-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .daily-oly { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

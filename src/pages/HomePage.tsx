@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { ExerciseCard } from '../components/Practice'
 import { DailyCard } from '../components/DailyCard'
 import { MasteryBar } from '../components/Mastery'
+import { Poster, TestBoard, useBoardRows } from '../components/Olympiad'
 import { SectionHead } from '../components/SectionHead'
-import { examTracks, gradeTracks, lessonIndex, lessonsOf } from '../content'
+import { allTracks, examTracks, gradeTracks, lessonIndex, lessonsOf } from '../content'
 import { useLang } from '../lib/i18n'
 import { useProgress } from '../lib/progress'
 import { seeded } from '../lib/rng'
@@ -15,17 +16,14 @@ const heroLessons = ['g2-add-100', 'a7-formulas', 'a8-quadratic', 'ol-modular']
 /** Yuguruvchi lenta: platformadagi mavzulardan mashhur formulalar. */
 const formulas = ['a² + b² = c²', 'x = (−b ± √D) / 2a', 'sin²α + cos²α = 1', 'eⁱᵖ + 1 = 0', '∑ 1/n² = π²/6', 'logₐ(xy) = logₐx + logₐy', '(a + b)² = a² + 2ab + b²', 'S = πr²', "f′(x) = lim (f(x+h) − f(x)) / h", 'n! = 1·2·3·…·n']
 
-/** Sarlavhaning oxirgi so‘zi oltin “marker” bilan ajratiladi — har uch tilda ham ishlaydi. */
-function HeroTitle({ text }: { text: string }) {
-  const i = text.lastIndexOf(' ')
-  if (i < 0) return <h1 className="hero-title">{text}</h1>
-  return <h1 className="hero-title">{text.slice(0, i)} <mark>{text.slice(i + 1)}</mark></h1>
-}
+/** HashRouter ishlatilgani uchun “#id” havolalari o‘rniga sahifa ichida silliq aylantiramiz. */
+const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 export function HomePage() {
   const { t, tr } = useLang()
   const p = useProgress()
   const [n, setN] = useState(0)
+  const board = useBoardRows()
   const ex = useMemo(() => {
     const ref = lessonIndex.get(heroLessons[n % heroLessons.length])!
     const rng = seeded(Date.now())
@@ -34,29 +32,16 @@ export function HomePage() {
   }, [n])
 
   const doneIn = (id: string) => {
-    const tr0 = gradeTracks.concat(examTracks).find((x) => x.id === id)!
-    const ls = lessonsOf(tr0)
+    const ls = lessonsOf(allTracks.find((x) => x.id === id)!)
     return { done: ls.filter((l) => (p.lessons[l.id]?.mastery ?? 0) >= 2).length, total: ls.length }
   }
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-meta mono" aria-hidden>
-          <span>N° 01 / ZIS-math</span>
-          <span>41.31° N · 69.24° E · Toshkent</span>
-          <span>1–11 · IRN · SAT · AP</span>
-        </div>
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <HeroTitle text={t('heroTitle')} />
-            <p className="lead">{t('heroLead')}</p>
-            <div className="hero-actions">
-              <a href="#grades" className="btn btn-primary">{t('pickGrade')} <span aria-hidden>↓</span></a>
-              <Link to="/t/sat" className="btn btn-quiet">SAT Math</Link>
-              <Link to="/t/irn" className="btn btn-quiet">IRN</Link>
-            </div>
-          </div>
+      <Poster
+        tag={t('posterTag')}
+        title={t('posterTitle')}
+        side={
           <div className="hero-try">
             <div className="hero-try-head">
               <span className="mono">{t('heroTry')}</span>
@@ -65,8 +50,20 @@ export function HomePage() {
             <ExerciseCard key={n} ex={ex.ex} index={0} total={1} onResolved={() => {}} autoFocus={false} />
             <button className="btn btn-quiet btn-small" onClick={() => setN(n + 1)}>{t('newProblem')} <span aria-hidden>↻</span></button>
           </div>
+        }
+      >
+        <p className="poster-lead">{t('posterLead')}</p>
+        <div className="poster-tabs" role="group" aria-label={t('navTracks')}>
+          <button type="button" className="ptab" onClick={() => scrollToId('grades')}>1–4 · 5–6 · 7–11</button>
+          <Link to="/olimpiada" className="ptab ptab-on"><span className="nav-dot" aria-hidden />{t('navOlympiad')} · IRN</Link>
+          <button type="button" className="ptab" onClick={() => scrollToId('exams')}>{t('navExams')}</button>
         </div>
-      </section>
+        <div className="hero-actions">
+          <button type="button" className="btn btn-sun" onClick={() => scrollToId('grades')}>{t('pickGrade')} <span aria-hidden>↓</span></button>
+          <Link to="/olimpiada" className="btn btn-quiet">{t('navOlympiad')}</Link>
+        </div>
+        <span className="poster-foot mono">{t('posterFoot')}</span>
+      </Poster>
 
       <div className="marquee" aria-hidden>
         <div className="marquee-track">
@@ -96,7 +93,18 @@ export function HomePage() {
       </section>
 
       <section className="section">
-        <SectionHead n={2} title={t('exams')} />
+        <SectionHead n={2} title={t('olyHome')} aside="IRN · Olimpiada" />
+        <div className="oly-teaser">
+          <div className="oly-teaser-copy">
+            <p className="lead">{t('olyHomeLead')}</p>
+            <Link to="/olimpiada" className="btn btn-sun">{t('olyOpen')} →</Link>
+          </div>
+          <TestBoard rows={board.slice(0, 5)} compact />
+        </div>
+      </section>
+
+      <section id="exams" className="section">
+        <SectionHead n={3} title={t('examsOnly')} aside="MS · SAT · AP" />
         <ul className="exam-list">
           {examTracks.map((x) => {
             const d = doneIn(x.id)
@@ -121,7 +129,7 @@ export function HomePage() {
 
       <section className="section teacher-teaser">
         <div>
-          <span className="idx mono">03</span>
+          <span className="idx mono">04</span>
           <h2>{t('navTeacher')}</h2>
           <p><b>Baxriddin Davlatmurodov</b>: matematika va SAT Math ustozi, SAT Math 800/800. 100 nafar o‘quvchini SAT Math’da 700+ natijaga olib chiqqan.</p>
           <p><b>Zarinabonu Alijonova</b>: 1-toifali matematika o‘qituvchisi, 10 yillik tajriba, xalqaro SAT sertifikati sohibi.</p>
