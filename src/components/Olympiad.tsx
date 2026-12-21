@@ -91,7 +91,7 @@ export function DailyProblem() {
 }
 
 /** Plakat sarlavha bloki: qorong‘i fon, chapda bordo diagonal, ulkan ixcham sarlavha. */
-export function Poster({ tag, title, children, side, art }: { tag: string; title: string; children?: ReactNode; side?: ReactNode; art?: ReactNode }) {
+export function Poster({ tag, title, children, side, art, size = 'xl' }: { tag: string; title: string; children?: ReactNode; side?: ReactNode; art?: ReactNode; size?: 'xl' | 'md' }) {
   return (
     <section className="poster">
       <div className="poster-diag" aria-hidden />
@@ -99,7 +99,7 @@ export function Poster({ tag, title, children, side, art }: { tag: string; title
       <div className="poster-inner">
         <div className="poster-copy">
           <span className="poster-tag mono">{tag}</span>
-          <h1 className="poster-title">{title}</h1>
+          <h1 className={`poster-title poster-title-${size}`}>{title}</h1>
           {children}
         </div>
         {side && <div className="poster-side">{side}</div>}

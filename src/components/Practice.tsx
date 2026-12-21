@@ -4,6 +4,7 @@ import { useLang } from '../lib/i18n'
 import { buildSession } from '../lib/session'
 import type { Exercise, ExerciseSource } from '../lib/types'
 import { FigureView } from './FigureView'
+import { Keypad } from './Keypad'
 import { MathText } from './MathText'
 
 type Status = 'idle' | 'retry' | 'correct' | 'wrong'
@@ -18,6 +19,7 @@ export function ExerciseCard({
   const [hints, setHints] = useState(0)
   const [showSol, setShowSol] = useState(false)
   const [attempts, setAttempts] = useState(0)
+  const [pad, setPad] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches)
   const inputRef = useRef<HTMLInputElement>(null)
   const done = status === 'correct' || status === 'wrong'
 
@@ -63,7 +65,10 @@ export function ExerciseCard({
               onChange={(e) => { setValue(e.target.value); if (status === 'retry') setStatus('idle') }}
               aria-describedby="ans-help" />
             {ex.unit && <span className="input-unit">{ex.unit}</span>}
-            <small id="ans-help" className="muted">{t('answerHint')}</small>
+            <small id="ans-help" className="muted">{t('answerHint')}
+              {!done && <button type="button" className="pad-toggle" aria-expanded={pad} onClick={() => setPad(!pad)}>⌨ {pad ? t('keypadHide') : t('keypad')}</button>}
+            </small>
+            {pad && !done && <Keypad value={value} disabled={done} onChange={(v) => { setValue(v); if (status === 'retry') setStatus('idle') }} />}
           </div>
         )}
 

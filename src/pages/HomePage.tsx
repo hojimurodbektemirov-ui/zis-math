@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExerciseCard } from '../components/Practice'
 import { DailyCard } from '../components/DailyCard'
+import { KeysHero } from '../components/KeysHero'
+import { Solid3D } from '../components/Solid3D'
 import { MasteryBar } from '../components/Mastery'
 import { Poster, TestBoard, useBoardRows } from '../components/Olympiad'
 import { SectionHead } from '../components/SectionHead'
@@ -93,7 +95,23 @@ export function HomePage() {
       </section>
 
       <section className="section">
-        <SectionHead n={2} title={t('olyHome')} aside="IRN · Olimpiada" />
+        <SectionHead n={2} title={t('keysTitle')} aside="+ − × ÷ √ π ∫" />
+        <KeysHero />
+      </section>
+
+      <section className="section">
+        <SectionHead n={3} title={t('atlasTag')} aside="10 · 11" />
+        <div className="atlas-teaser">
+          <Solid3D kind="cylinder" dims={{ a: 0, b: 0, h: 150, r: 70 }} color="#3a6fa8" label={t('atlasTag')} />
+          <div>
+            <p className="lead">{t('atlasTeaser')}</p>
+            <Link to="/atlas" className="btn btn-primary">{t('atlasOpen')} →</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <SectionHead n={4} title={t('olyHome')} aside="IRN · Olimpiada" />
         <div className="oly-teaser">
           <div className="oly-teaser-copy">
             <p className="lead">{t('olyHomeLead')}</p>
@@ -104,7 +122,7 @@ export function HomePage() {
       </section>
 
       <section id="exams" className="section">
-        <SectionHead n={3} title={t('examsOnly')} aside="MS · SAT · AP" />
+        <SectionHead n={5} title={t('examsOnly')} aside="MS · SAT · AP" />
         <ul className="exam-list">
           {examTracks.map((x) => {
             const d = doneIn(x.id)
@@ -129,7 +147,7 @@ export function HomePage() {
 
       <section className="section teacher-teaser">
         <div>
-          <span className="idx mono">04</span>
+          <span className="idx mono">06</span>
           <h2>{t('navTeacher')}</h2>
           <p><b>Baxriddin Davlatmurodov</b>: matematika va SAT Math ustozi, SAT Math 800/800. 100 nafar o‘quvchini SAT Math’da 700+ natijaga olib chiqqan.</p>
           <p><b>Zarinabonu Alijonova</b>: 1-toifali matematika o‘qituvchisi, 10 yillik tajriba, xalqaro SAT sertifikati sohibi.</p>
