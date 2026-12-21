@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { MasteryBar, MasteryChip } from '../components/Mastery'
+import { Poster } from '../components/Olympiad'
 import { ProfileCard } from '../components/ProfileCard'
 import { allTracks, lessonIndex, lessonsOf, trackById } from '../content'
 import { useLang } from '../lib/i18n'
@@ -13,7 +14,10 @@ export function ProgressPage() {
 
   return (
     <>
-      <h1>{t('navProgress')}</h1>
+      <Poster size="md" tag={`${p.profile.name || t('profile')} · ${t('xp', { n: p.xp })}`} title={t('navProgress')}
+        side={<span className="poster-num poster-num-sm" aria-hidden>{p.xp}<small>XP</small></span>}>
+        <p className="poster-lead">{t('lessonsDone', { d: Object.values(p.lessons).filter((l) => l.mastery >= 2).length, n: allTracks.reduce((a, tk) => a + lessonsOf(tk).length, 0) })}</p>
+      </Poster>
       <ProfileCard />
       <div className="stats">
         <div><b>{p.xp}</b><span>XP</span></div>

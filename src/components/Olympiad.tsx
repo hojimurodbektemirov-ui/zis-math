@@ -91,11 +91,10 @@ export function DailyProblem() {
 }
 
 /** Plakat sarlavha bloki: qorong‘i fon, chapda bordo diagonal, ulkan ixcham sarlavha. */
-export function Poster({ tag, title, children, side, art, size = 'xl' }: { tag: string; title: string; children?: ReactNode; side?: ReactNode; art?: ReactNode; size?: 'xl' | 'md' }) {
+export function Poster({ tag, title, children, side, size = 'xl' }: { tag: string; title: string; children?: ReactNode; side?: ReactNode; art?: ReactNode; size?: 'xl' | 'md' }) {
   return (
-    <section className="poster">
-      <div className="poster-diag" aria-hidden />
-      {art ?? <Pencil />}
+    <section className={`poster poster-${size}`}>
+      <PaperWaves />
       <div className="poster-inner">
         <div className="poster-copy">
           <span className="poster-tag mono">{tag}</span>
@@ -105,6 +104,38 @@ export function Poster({ tag, title, children, side, art, size = 'xl' }: { tag: 
         {side && <div className="poster-side">{side}</div>}
       </div>
     </section>
+  )
+}
+
+/** “Qog‘oz to‘lqinlari”: qatlam-qatlam kesilgan qog‘oz to‘lqinlar, har biri o‘z tezligida suzadi.
+ *  Har bir yo‘l ikki marta takrorlangan (0…2400), shuning uchun −50% siljish uzluksiz aylanadi. */
+const waveLayers = [
+  { c: 'var(--w1)', y: 70, a: 26, d: 46 },
+  { c: 'var(--w2)', y: 112, a: 30, d: 38 },
+  { c: 'var(--w3)', y: 152, a: 24, d: 30 },
+  { c: 'var(--w4)', y: 190, a: 20, d: 24 },
+  { c: 'var(--w5)', y: 226, a: 14, d: 18 },
+]
+function wavePath(y: number, a: number, phase: number) {
+  let d = `M0 ${y}`
+  for (let x = 0; x < 2400; x += 300) {
+    const s = (x / 300 + phase) % 2 === 0 ? -a : a
+    d += ` C${x + 100} ${y + s} ${x + 200} ${y + s} ${x + 300} ${y}`
+  }
+  return d + ' L2400 260 L0 260 Z'
+}
+export function PaperWaves() {
+  return (
+    <svg className="paper-waves" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <filter id="paper-shadow" x="-5%" y="-30%" width="110%" height="160%">
+          <feDropShadow dx="0" dy="-5" stdDeviation="5" floodColor="#3b1a10" floodOpacity="0.22" />
+        </filter>
+      </defs>
+      {waveLayers.map((l, i) => (
+        <path key={i} className={`pw pw-${i + 1}`} d={wavePath(l.y, l.a, i)} fill={l.c} filter="url(#paper-shadow)" style={{ animationDuration: `${l.d}s` }} />
+      ))}
+    </svg>
   )
 }
 
