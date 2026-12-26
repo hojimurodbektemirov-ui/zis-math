@@ -14,7 +14,7 @@ export const clock = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000
 export const localInput = (t: number) => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}` }
 export const num1 = (n: number) => n.toFixed(1).replace('.', ',')
 export const tone = (pct: number) => (pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low')
-export const LETTERS = ['A', 'B', 'C', 'D']
+export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
 /* ---------- sahifa qismlari ---------- */
 export function usePageTitle(title: string) { useEffect(() => { document.title = `${title} | ZIS Matematika` }, [title]) }
@@ -123,16 +123,25 @@ export function Reviewed({ q, image, no }: { q: Question; image: string; no?: nu
     <article className="s-card s-review">
       <div className="s-review-head"><b>{no ?? q.pos}-savol</b><span className={`s-tag is-${state === 'ok' ? 'good' : state === 'bad' ? 'low' : 'none'}`}>{state === 'ok' ? 'To‘g‘ri' : state === 'bad' ? 'Xato' : 'Javob berilmagan'}</span>{q.topic && <span className="muted small">{q.topic}</span>}</div>
       <QuestionBody q={q} image={image} />
-      <ul className="s-opts is-static">
+      {q.open ? <TypedResult q={q} /> : <ul className="s-opts is-static">
         {q.options.map((o, i) => (
           <li key={i} className={i === q.correct ? 'is-ok' : i === q.answer ? 'is-bad' : ''}>
             <span className="s-letter">{LETTERS[i]}</span><MathText text={o} />
             {i === q.correct ? <em>to‘g‘ri javob</em> : i === q.answer ? <em>sizning javobingiz</em> : null}
           </li>
         ))}
-      </ul>
+      </ul>}
       {q.solution && <details className="s-solution" open={state !== 'ok'}><summary>Yechim</summary><MathText as="div" text={q.solution} /></details>}
     </article>
+  )
+}
+/** Yozma javob natijasi: o‘quvchi yozgani va kitobdagi javob */
+export function TypedResult({ q }: { q: Pick<Question, 'typed' | 'key' | 'answer' | 'correct'> }) {
+  return (
+    <dl className="s-typed">
+      {q.typed && <div className={q.answer === q.correct ? 'is-ok' : 'is-bad'}><dt>Sizning javobingiz</dt><dd>{q.typed}</dd></div>}
+      <div className="is-ok"><dt>To‘g‘ri javob</dt><dd><MathText text={q.key ?? ''} /></dd></div>
+    </dl>
   )
 }
 export function Options({ q, value, onPick, disabled, correct }: { q: Pick<Question, 'options'>; value: number | null | undefined; onPick: (i: number) => void; disabled?: boolean; correct?: number }) {

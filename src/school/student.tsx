@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, post, useLoad, type Question } from './api'
 import { useSession } from './session'
-import { Act, Await, dateText, Empty, Field, LevelTag, monthShort, Notice, Options, PageHead, QuestionBody, Reviewed, tone, useForm, whenText } from './ui'
+import { Act, Await, dateText, Empty, Field, LevelTag, monthShort, Notice, Options, PageHead, QuestionBody, Reviewed, tone, TypedResult, useForm, whenText } from './ui'
 
 interface MyExams {
   inSchool: boolean
@@ -11,7 +11,7 @@ interface MyExams {
   soon: { id: number; title: string; startsAt: number; minutes: number }[]
   done: { attemptId: number; title: string; at: number; score: number; total: number; open: number }[]
 }
-interface MyTopic { id: string; book: string; num: number; name: string; grade: number; status: 'weak' | 'mastered' | null; source: string; reviewDue: number | null; questions: number; lecture: boolean }
+interface MyTopic { id: string; book: string; num: number; name: string; grade: number; status: 'weak' | 'mastered' | null; source: string; reviewDue: number | null; questions: number; problems: number; lecture: boolean }
 interface MyTopics { grade: number | null; now: number; topics: MyTopic[] }
 interface MyContests { contests: { id: number; title: string; kind: string; status: string; createdAt: number; total: number; correct: number }[] }
 
@@ -99,6 +99,7 @@ function TopicRow({ t, review }: { t: MyTopic; review?: boolean }) {
       </div>
       <div className="s-actions">
         {!review && t.lecture && <Link className="s-text-btn" to={`/maktab/mavzu/${t.id}`}>Ma’ruza</Link>}
+        {!review && t.problems > 0 && <Link className="s-text-btn" to={`/maktab/masalalar?topic=${t.id}`}>Masalalar</Link>}
         {t.questions >= 5 && <Act small run={() => start(t.id, review ? 'review' : 'practice')}>{review ? 'Eslab ko‘rish' : 'Mashq qilish'}</Act>}
       </div>
     </div>
@@ -188,6 +189,10 @@ export function PracticePage() {
       )
       const answered = cur.answer !== null && cur.answer !== undefined
       const last = items.every((i) => i.answer !== null)
+      const send = async (n: number, body: { answer: number } | { typed: string }) => {
+        setErr('')
+        try { const r = await api<Question>('POST', `/practice/${d.id}/answer`, { pos: n, ...body }); setPos(n); setDone((x) => ({ ...x, [n]: r })) } catch (e) { if ('typed' in body) throw e; setErr((e as Error).message) } // yozma javob xatosi maydon ostida chiqadi
+      }
       return (
         <>
           <PageHead title={d.topic.name} sub={`${items.length} ta savoldan ${items.filter((i) => i.answer !== null).length} tasi yechildi. O‘zlashtirish uchun ${d.need} ta to‘g‘ri javob kerak.`} />
@@ -195,10 +200,8 @@ export function PracticePage() {
           <section className="s-card s-exam-q">
             <div className="s-exam-qhead"><h2>{cur.pos}-savol</h2>{cur.level && <LevelTag level={cur.level} />}</div>
             <QuestionBody q={cur} image={image(cur.pos)} />
-            <Options q={cur} value={cur.answer} disabled={answered} correct={answered ? cur.correct : undefined} onPick={async (a) => {
-              setErr('')
-              try { const r = await api<Question>('POST', `/practice/${d.id}/answer`, { pos: cur.pos, answer: a }); setPos(cur.pos); setDone((x) => ({ ...x, [cur.pos]: r })) } catch (e) { setErr((e as Error).message) }
-            }} />
+            {!cur.open ? <Options q={cur} value={cur.answer} disabled={answered} correct={answered ? cur.correct : undefined} onPick={(a) => send(cur.pos, { answer: a })} />
+              : answered ? <TypedResult q={cur} /> : <TypedAnswer key={cur.pos} unit={cur.unit} onSend={(typed) => send(cur.pos, { typed })} />}
             {err && <Notice kind="bad">{err}</Notice>}
             {answered && (
               <div className="s-feedback" role="status">
@@ -211,6 +214,22 @@ export function PracticePage() {
         </>
       )
     }}</Await>
+  )
+}
+function TypedAnswer({ unit, onSend }: { unit?: string; onSend: (typed: string) => Promise<void> }) {
+  const [v, setV] = useState('')
+  const f = useForm(async () => { if (!v.trim()) throw new Error('Avval javobni yozing.'); await onSend(v.trim()) })
+  return (
+    <form className="s-answer" onSubmit={f.onSubmit} noValidate>
+      <Field label={unit ? `Javob, ${unit}` : 'Javob'} error={f.error} hint="Masalan: 0,75 yoki 3/4, 1 1/2, 2√3. Bir nechta javob orasiga ; qo‘ying.">
+        <input className="text-input" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={100} value={v} onChange={(e) => { setV(e.target.value); f.setError('') }} />
+      </Field>
+      <div className="s-actions">
+        <button type="button" className="btn btn-quiet" aria-label="Ildiz belgisini qo‘shish" onClick={() => setV(v + '√')}>√</button>
+        <button type="button" className="btn btn-quiet" aria-label="Pi sonini qo‘shish" onClick={() => setV(v + 'π')}>π</button>
+        <button className="btn btn-primary" disabled={f.busy}>Javobni tekshirish</button>
+      </div>
+    </form>
   )
 }
 const SolutionText = ({ text }: { text: string }) => <MathText as="div" className="s-sol-text" text={text} />
