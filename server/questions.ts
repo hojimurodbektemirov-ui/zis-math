@@ -2,6 +2,7 @@ import katex from 'katex'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { readSheet } from 'read-excel-file/node'
 import writeXlsx from 'write-excel-file/node'
+import { isAuto } from './answers.ts'
 import { me } from './auth.ts'
 import { all, audit, get, marks, run, tx } from './db.ts'
 import { AppError, asBody, bad, int, notFound, oneOf, str, strings } from './util.ts'
@@ -9,15 +10,23 @@ import type { Level } from './variants.ts'
 
 export const USAGES = ['imtihon', 'musobaqa', 'mashq'] as const
 export const STATUSES = ['qoralama', 'tasdiqlangan'] as const
-const LETTERS = ['A', 'B', 'C', 'D']
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+/** Jadvaldagi “turi” ustuni → bazadagi tur. Bo‘sh bo‘lsa — test */
+const KINDS = { test: 'choice', moslashtirish: 'match', yozma: 'open' } as const
+type Kind = (typeof KINDS)[keyof typeof KINDS]
+const KIND_NAME = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [v, k])) as Record<string, string>
 /** Texnik topshiriqdagi ustunlar, tartibi va nomi bilan */
 export const COLUMNS = ['id', 'kitob', 'mavzu_raqami', 'mavzu_nomi', 'sinf', 'daraja', 'savol', 'variant_a', 'variant_b', 'variant_c', 'variant_d', 'togri_javob', 'yechim', 'rasm', 'maruza_havola', 'foydalanish', 'holat'] as const
-type Col = (typeof COLUMNS)[number]
-type Row = Record<Col, string>
+/** Yozma javobli va 6 variantli savollar uchun qo‘shimcha ustunlar. Jadvalda bo‘lmasa ham bo‘ladi */
+const EXTRA = ['turi', 'variant_e', 'variant_f'] as const
+type Col = (typeof COLUMNS)[number] | (typeof EXTRA)[number]
+export type Row = Record<(typeof COLUMNS)[number], string> & Partial<Record<(typeof EXTRA)[number], string>>
+const VARIANTS = ['variant_a', 'variant_b', 'variant_c', 'variant_d', 'variant_e', 'variant_f'] as const
+const kindOf = (r: Row): Kind => KINDS[(r.turi || 'test') as keyof typeof KINDS]
 
 export interface QuestionRow {
   id: string; topic_id: string; grade: number; level: Level; kind: string; body: string; options: string; answer: string
-  solution: string; image: string | null; lecture_ref: string; usage: string; status: string; updated_at: number
+  auto: number; solution: string; image: string | null; lecture_ref: string; usage: string; status: string; updated_at: number
 }
 export const topicId = (book: string, num: number) => `${book.toUpperCase()}-${String(num).padStart(2, '0')}`
 
@@ -36,7 +45,10 @@ const norm = (s: string) => s.replace(/\\(d|t)frac/g, '\\frac').replace(/[\s$]|\
 
 export function checkRow(r: Row, hasImage: (name: string) => boolean): string[] {
   const e: string[] = []
-  const need: Col[] = ['id', 'kitob', 'mavzu_raqami', 'mavzu_nomi', 'sinf', 'daraja', 'savol', 'variant_a', 'variant_b', 'variant_c', 'variant_d', 'togri_javob', 'maruza_havola', 'foydalanish', 'holat']
+  const kind = kindOf(r)
+  if (!kind) return ['turi: test, moslashtirish yoki yozma']
+  const variants = VARIANTS.slice(0, kind === 'open' ? 0 : kind === 'match' ? 6 : 4)
+  const need: Col[] = ['id', 'kitob', 'mavzu_raqami', 'mavzu_nomi', 'sinf', 'daraja', 'savol', ...variants, 'togri_javob', 'maruza_havola', 'foydalanish', 'holat']
   const empty = need.filter((c) => !r[c])
   if (empty.length) e.push(`bo‘sh maydon: ${empty.join(', ')}`)
   if (r.id && !/^[\w.-]{3,40}$/.test(r.id)) e.push('id faqat lotin harfi, raqam, chiziqcha va nuqtadan iborat bo‘lsin')
@@ -44,11 +56,12 @@ export function checkRow(r: Row, hasImage: (name: string) => boolean): string[] 
   if (r.mavzu_raqami && !/^[1-9]\d?$/.test(r.mavzu_raqami)) e.push('mavzu_raqami 1–99 oralig‘idagi son bo‘lsin')
   if (r.sinf && !/^([5-9]|1[01])$/.test(r.sinf)) e.push('sinf 5–11 bo‘lsin')
   if (r.daraja && !/^[ABC]$/.test(r.daraja)) e.push('daraja A, B yoki C bo‘lsin')
-  if (r.togri_javob && !/^[ABCD]$/.test(r.togri_javob)) e.push('togri_javob A, B, C yoki D bo‘lsin')
-  if (r.daraja === 'C' && !r.yechim) e.push('C-daraja uchun yechim yozilishi shart')
+  if (r.togri_javob && kind !== 'open' && !LETTERS.slice(0, variants.length).includes(r.togri_javob)) e.push(`togri_javob A–${LETTERS[variants.length - 1]} harflaridan biri bo‘lsin`)
+  if (kind !== 'choice' && r.foydalanish && r.foydalanish !== 'mashq') e.push('yozma va moslashtirish savollarida foydalanish: mashq')
+  if (r.daraja === 'C' && kind === 'choice' && !r.yechim) e.push('C-daraja uchun yechim yozilishi shart')
   if (r.foydalanish && !(USAGES as readonly string[]).includes(r.foydalanish)) e.push('foydalanish: imtihon, musobaqa yoki mashq')
   if (r.holat && !(STATUSES as readonly string[]).includes(r.holat)) e.push('holat: qoralama yoki tasdiqlangan')
-  const opts = [r.variant_a, r.variant_b, r.variant_c, r.variant_d]
+  const opts = variants.map((c) => r[c])
   const seen = new Map<string, number>()
   opts.forEach((o, i) => {
     if (!o) return
@@ -56,8 +69,8 @@ export function checkRow(r: Row, hasImage: (name: string) => boolean): string[] 
     if (seen.has(k)) e.push(`${LETTERS[seen.get(k)!]} va ${LETTERS[i]} variantlar bir xil`)
     else seen.set(k, i)
   })
-  for (const c of ['savol', 'variant_a', 'variant_b', 'variant_c', 'variant_d', 'yechim'] as Col[]) {
-    const f = r[c] && formulaError(r[c])
+  for (const c of ['savol', ...variants, ...(kind === 'open' ? ['togri_javob' as const] : []), 'yechim'] as Col[]) {
+    const f = r[c] && formulaError(r[c]!)
     if (f) e.push(`${c}: ${f}`)
   }
   if (r.rasm && !hasImage(r.rasm)) e.push(`rasm topilmadi: ${r.rasm}`)
@@ -70,6 +83,12 @@ const cell = (v: unknown): string => {
   if (v instanceof Date) return v.toISOString().slice(0, 10)
   return String(v).trim()
 }
+/** Bazaga yoziladigan tur, variantlar, javob va avtomatik baholash belgisi */
+function stored(r: Row) {
+  const kind = kindOf(r)
+  if (kind === 'open') return { kind, options: '[]', answer: JSON.stringify(r.togri_javob), auto: Number(isAuto(r.savol, r.togri_javob)) }
+  return { kind, options: JSON.stringify(VARIANTS.slice(0, kind === 'match' ? 6 : 4).map((c) => r[c])), answer: String(LETTERS.indexOf(r.togri_javob)), auto: 1 }
+}
 
 export interface ImportReport { total: number; ok: number; added: number; updated: number; errors: { row: number; id: string; errors: string[] }[] }
 
@@ -79,7 +98,8 @@ export async function importXlsx(buf: Buffer, opt: { apply: boolean; update: boo
   const head = (sheet[0] ?? []).map((h) => cell(h).toLowerCase())
   const lost = COLUMNS.filter((c) => !head.includes(c))
   if (lost.length) throw bad(`Jadvalda ustunlar yetishmayapti: ${lost.join(', ')}. Birinchi qatorda ustun nomlari turishi kerak.`)
-  const at = Object.fromEntries(COLUMNS.map((c) => [c, head.indexOf(c)])) as Record<Col, number>
+  const cols: Col[] = [...COLUMNS, ...EXTRA.filter((c) => head.includes(c))]
+  const at = Object.fromEntries(cols.map((c) => [c, head.indexOf(c)])) as Record<Col, number>
   const images = new Set(all<{ name: string }>('SELECT name FROM images').map((x) => x.name))
   const known = new Set(all<{ id: string }>('SELECT id FROM questions').map((x) => x.id))
   const inFile = new Map<string, number>()
@@ -89,9 +109,11 @@ export async function importXlsx(buf: Buffer, opt: { apply: boolean; update: boo
   sheet.slice(1).forEach((line, i) => {
     if (line.every((c) => cell(c) === '')) return
     total++
-    const r = Object.fromEntries(COLUMNS.map((c) => [c, cell(line[at[c]])])) as Row
-    for (const c of ['daraja', 'togri_javob'] as Col[]) r[c] = r[c].toUpperCase()
-    for (const c of ['foydalanish', 'holat'] as Col[]) r[c] = r[c].toLowerCase()
+    const r = Object.fromEntries(cols.map((c) => [c, cell(line[at[c]])])) as Row
+    r.daraja = r.daraja.toUpperCase()
+    if (r.turi) r.turi = r.turi.toLowerCase()
+    if (kindOf(r) !== 'open') r.togri_javob = r.togri_javob.toUpperCase()
+    for (const c of ['foydalanish', 'holat'] as const) r[c] = r[c].toLowerCase()
     const e = checkRow(r, (n) => images.has(n))
     if (inFile.has(r.id)) e.push(`takror id: ${inFile.get(r.id)}-qatorda ham bor`)
     else if (known.has(r.id) && !opt.update) e.push('takror id: bu savol bazada bor')
@@ -108,13 +130,14 @@ export async function importXlsx(buf: Buffer, opt: { apply: boolean; update: boo
         const num = Number(r.mavzu_raqami)
         const t = topicId(r.kitob, num)
         run('INSERT INTO topics (id, book, num, name, grade) VALUES (?,?,?,?,?) ON CONFLICT (id) DO NOTHING', t, r.kitob.toUpperCase(), num, r.mavzu_nomi, Number(r.sinf))
-        const vals = [t, Number(r.sinf), r.daraja, r.savol, JSON.stringify([r.variant_a, r.variant_b, r.variant_c, r.variant_d]), JSON.stringify(LETTERS.indexOf(r.togri_javob)),
+        const s = stored(r)
+        const vals = [t, Number(r.sinf), r.daraja, r.savol, s.kind, s.options, s.answer, s.auto,
           r.yechim, r.rasm || null, r.maruza_havola, r.foydalanish, r.holat, r.holat === 'tasdiqlangan' ? opt.userId : null, opt.userId, now] as const
         if (known.has(r.id)) {
-          run('UPDATE questions SET topic_id=?, grade=?, level=?, body=?, options=?, answer=?, solution=?, image=?, lecture_ref=?, usage=?, status=?, approved_by=?, updated_by=?, updated_at=? WHERE id=?', ...vals, r.id)
+          run('UPDATE questions SET topic_id=?, grade=?, level=?, body=?, kind=?, options=?, answer=?, auto=?, solution=?, image=?, lecture_ref=?, usage=?, status=?, approved_by=?, updated_by=?, updated_at=? WHERE id=?', ...vals, r.id)
           updated++
         } else {
-          run('INSERT INTO questions (topic_id, grade, level, body, options, answer, solution, image, lecture_ref, usage, status, approved_by, updated_by, updated_at, id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', ...vals, r.id)
+          run('INSERT INTO questions (topic_id, grade, level, body, kind, options, answer, auto, solution, image, lecture_ref, usage, status, approved_by, updated_by, updated_at, id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', ...vals, r.id)
           added++
         }
       }
@@ -125,13 +148,15 @@ export async function importXlsx(buf: Buffer, opt: { apply: boolean; update: boo
 }
 
 export async function exportXlsx(rows: (QuestionRow & { book: string; num: number; name: string })[]): Promise<Buffer> {
-  const head = COLUMNS.map((c) => ({ value: c, fontWeight: 'bold' as const }))
+  const cols = [...COLUMNS, ...EXTRA]
+  const head = cols.map((c) => ({ value: c, fontWeight: 'bold' as const }))
   const data = rows.map((q) => {
     const o = JSON.parse(q.options) as string[]
-    return [q.id, q.book, q.num, q.name, q.grade, q.level, q.body, ...o, LETTERS[JSON.parse(q.answer) as number], q.solution, q.image ?? '', q.lecture_ref, q.usage, q.status]
+    const a = JSON.parse(q.answer) as string | number
+    return [q.id, q.book, q.num, q.name, q.grade, q.level, q.body, ...[0, 1, 2, 3].map((i) => o[i] ?? ''), typeof a === 'number' ? LETTERS[a] : a, q.solution, q.image ?? '', q.lecture_ref, q.usage, q.status, KIND_NAME[q.kind], o[4] ?? '', o[5] ?? '']
       .map((v) => (typeof v === 'number' ? { value: v, type: Number } : { value: v || undefined, type: String }))
   })
-  return writeXlsx([head, ...data] as never, { stickyRowsCount: 1, columns: COLUMNS.map((c) => ({ width: c === 'savol' || c === 'yechim' ? 60 : c.startsWith('variant') || c === 'mavzu_nomi' ? 26 : 14 })) } as never).toBuffer()
+  return writeXlsx([head, ...data] as never, { stickyRowsCount: 1, columns: cols.map((c) => ({ width: c === 'savol' || c === 'yechim' ? 60 : c.startsWith('variant') || c === 'mavzu_nomi' ? 26 : 14 })) } as never).toBuffer()
 }
 
 /** Rasm turi fayl nomiga emas, birinchi baytlariga qarab aniqlanadi. SVG qabul qilinmaydi (ichida skript bo‘lishi mumkin). */
@@ -156,7 +181,7 @@ export function sendImage(reply: FastifyReply, name: string | null | undefined) 
 function filter(q: Record<string, string | undefined>) {
   const w: string[] = []
   const p: string[] = []
-  for (const [k, col] of [['topic', 'q.topic_id'], ['level', 'q.level'], ['usage', 'q.usage'], ['status', 'q.status'], ['book', 't.book']] as const) {
+  for (const [k, col] of [['topic', 'q.topic_id'], ['level', 'q.level'], ['kind', 'q.kind'], ['usage', 'q.usage'], ['status', 'q.status'], ['book', 't.book']] as const) {
     if (q[k]) { w.push(`${col} = ?`); p.push(q[k]) }
   }
   if (q.q) { w.push('(q.id LIKE ? OR q.body LIKE ?)'); const s = `%${q.q.replace(/[%_]/g, '')}%`; p.push(s, s) }
@@ -172,7 +197,7 @@ export function registerQuestions(app: FastifyInstance) {
     const staff = me(req).role !== 'student'
     const topics = all<{ id: string; book: string; num: number; name: string; grade: number }>('SELECT * FROM topics ORDER BY book, num')
     if (!staff) return { topics }
-    const counts = all<{ topic_id: string; level: string; usage: string; status: string; n: number }>('SELECT topic_id, level, usage, status, count(*) AS n FROM questions GROUP BY 1,2,3,4')
+    const counts = all<{ topic_id: string; kind: string; level: string; usage: string; status: string; n: number }>('SELECT topic_id, kind, level, usage, status, count(*) AS n FROM questions GROUP BY 1,2,3,4,5')
     return { topics, counts }
   })
 
@@ -194,6 +219,23 @@ export function registerQuestions(app: FastifyInstance) {
     return { total, page, pages: Math.max(1, Math.ceil(total / 25)), rows: rows.map((r) => ({ ...r, options: JSON.parse(r.options), answer: JSON.parse(r.answer) })) }
   })
 
+  /** “Masalalar to‘plami”: tasdiqlangan yozma masalalar, javobi bilan. Test savollari bu yerda ko‘rinmaydi */
+  app.get('/api/problems', { config: { roles: ['student', 'teacher', 'head'] } }, async (req) => {
+    const q = req.query as Record<string, string>
+    const level = ['A', 'B', 'C'].includes(q.level) ? q.level : ''
+    const where = `topic_id = ? AND kind = 'open' AND status = 'tasdiqlangan' ${level && 'AND level = ?'}`
+    const p = [q.topic ?? '', ...(level ? [level] : [])]
+    const total = get<{ n: number }>(`SELECT count(*) AS n FROM questions WHERE ${where}`, ...p)!.n
+    const page = Math.max(1, Math.trunc(Number(q.page)) || 1)
+    const rows = all<QuestionRow>(`SELECT * FROM questions WHERE ${where} ORDER BY id LIMIT 20 OFFSET ?`, ...p, (page - 1) * 20)
+    return { total, page, pages: Math.max(1, Math.ceil(total / 20)), rows: rows.map((r) => ({ id: r.id, level: r.level, body: r.body, image: !!r.image, answer: JSON.parse(r.answer), solution: r.solution })) }
+  })
+  app.get('/api/problems/topics', { config: { roles: ['student', 'teacher', 'head'] } }, async () => ({
+    topics: all(`SELECT t.id, t.book, t.num, t.name, t.grade, count(*) AS n FROM topics t JOIN questions q ON q.topic_id = t.id WHERE q.kind = 'open' AND q.status = 'tasdiqlangan' GROUP BY t.id ORDER BY t.book, t.num`),
+  }))
+  app.get('/api/problems/:id/image', { config: { roles: ['student', 'teacher', 'head'] } }, async (req, reply) =>
+    sendImage(reply, get<{ image: string }>(`SELECT image FROM questions WHERE id = ? AND kind = 'open' AND status = 'tasdiqlangan'`, (req.params as { id: string }).id)?.image))
+
   app.get('/api/questions/export', head, async (req, reply) => {
     const f = filter(req.query as Record<string, string>)
     const rows = all<QuestionRow & { book: string; num: number; name: string }>(`SELECT q.*, t.book, t.num, t.name ${JOIN} ${f.sql} ORDER BY q.id`, ...f.p)
@@ -208,20 +250,23 @@ export function registerQuestions(app: FastifyInstance) {
     const old = get<QuestionRow>('SELECT * FROM questions WHERE id = ?', id)
     if (!old) throw notFound('Savol topilmadi.')
     const b = asBody(req.body)
-    const options = b.options
-    if (!Array.isArray(options) || options.length !== 4 || options.some((o) => typeof o !== 'string')) throw bad('To‘rtta variantning hammasini yozing.')
+    const count = { choice: 4, match: 6, open: 0 }[old.kind as Kind]
+    const options = b.options as string[]
+    if (!Array.isArray(options) || options.length !== count || options.some((o) => typeof o !== 'string')) throw bad('Variantlarning hammasini yozing.')
     const t = get<{ book: string; num: number; name: string }>('SELECT * FROM topics WHERE id = ?', old.topic_id)!
     const row = {
       id, kitob: t.book, mavzu_raqami: String(t.num), mavzu_nomi: t.name, sinf: String(int(b, 'grade', 'Sinf', 5, 11)), daraja: oneOf(b, 'level', 'Daraja', ['A', 'B', 'C']),
-      savol: str(b, 'body', 'Savol matni', 5000), variant_a: options[0].trim(), variant_b: options[1].trim(), variant_c: options[2].trim(), variant_d: options[3].trim(),
-      togri_javob: LETTERS[int(b, 'answer', 'To‘g‘ri javob', 0, 3)], yechim: typeof b.solution === 'string' ? b.solution.trim().slice(0, 5000) : '',
+      savol: str(b, 'body', 'Savol matni', 5000), turi: KIND_NAME[old.kind],
+      variant_a: '', variant_b: '', variant_c: '', variant_d: '', ...Object.fromEntries(options.map((o, i) => [VARIANTS[i], o.trim()])),
+      togri_javob: count ? LETTERS[int(b, 'answer', 'To‘g‘ri javob', 0, count - 1)] : str(b, 'answer', 'To‘g‘ri javob', 2000), yechim: typeof b.solution === 'string' ? b.solution.trim().slice(0, 5000) : '',
       rasm: typeof b.image === 'string' ? b.image : '', maruza_havola: str(b, 'lecture_ref', 'Ma’ruza havolasi', 200),
       foydalanish: oneOf(b, 'usage', 'Foydalanish', USAGES), holat: oneOf(b, 'status', 'Holat', STATUSES),
     } satisfies Row
     const e = checkRow(row, (n) => !!get('SELECT 1 FROM images WHERE name = ?', n))
     if (e.length) throw bad(`Saqlanmadi. ${e.join('; ')}.`)
-    run('UPDATE questions SET grade=?, level=?, body=?, options=?, answer=?, solution=?, image=?, lecture_ref=?, usage=?, status=?, approved_by=?, updated_by=?, updated_at=? WHERE id=?',
-      Number(row.sinf), row.daraja, row.savol, JSON.stringify([row.variant_a, row.variant_b, row.variant_c, row.variant_d]), JSON.stringify(LETTERS.indexOf(row.togri_javob)), row.yechim, row.rasm || null,
+    const s = stored(row)
+    run('UPDATE questions SET grade=?, level=?, body=?, options=?, answer=?, auto=?, solution=?, image=?, lecture_ref=?, usage=?, status=?, approved_by=?, updated_by=?, updated_at=? WHERE id=?',
+      Number(row.sinf), row.daraja, row.savol, s.options, s.answer, s.auto, row.yechim, row.rasm || null,
       row.maruza_havola, row.foydalanish, row.holat, row.holat === 'tasdiqlangan' ? u.id : null, u.id, Date.now(), id)
     audit(u.id, 'savol', `${id} tahrirlandi`)
     return { ok: true }

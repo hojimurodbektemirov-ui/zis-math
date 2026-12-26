@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { checkTyped, readKey } from './answers.ts'
 import { me } from './auth.ts'
 import { all, get, run, tx } from './db.ts'
 import { lectures } from './lectures.ts'
@@ -13,7 +14,7 @@ const REVIEW_COUNT = 3
 const REVIEW_PASS = 2
 
 interface Practice { id: number; user_id: number; topic_id: string; kind: 'practice' | 'review'; finished_at: number | null; correct: number | null }
-interface PItem { pos: number; question_id: string; perm: string; answer: number | null; correct: number | null }
+interface PItem { pos: number; question_id: string; perm: string; answer: number | null; correct: number | null; typed: string | null }
 
 /** Yangi savol qancha qolganiga qarab 5–10 ta: zaxira bitta mashqda tugab qolmasin */
 export function practiceSize(fresh: number): number {
@@ -24,13 +25,17 @@ export function practiceSize(fresh: number): number {
 
 /** “imtihon” savollari bu yerga hech qachon tushmaydi */
 function pick(userId: number, topic: string, review: boolean): string[] {
-  const rows = all<{ id: string; level: string; usage: string; seen: number }>(
-    `SELECT q.id, q.level, q.usage, max(
+  const rows = all<{ id: string; level: string; usage: string; kind: string; seen: number }>(
+    `SELECT q.id, q.level, q.usage, q.kind, max(
        COALESCE((SELECT max(p.created_at) FROM practice_items i JOIN practices p ON p.id = i.practice_id WHERE i.question_id = q.id AND p.user_id = ?), 0),
        COALESCE((SELECT max(a.at) FROM contest_answers a JOIN contest_items i ON i.contest_id = a.contest_id AND i.pos = a.pos WHERE i.question_id = q.id AND a.user_id = ?), 0)) AS seen
-     FROM questions q WHERE q.topic_id = ? AND q.status = 'tasdiqlangan' AND q.kind = 'choice' AND q.usage IN ('mashq','musobaqa')`, userId, userId, topic)
+     FROM questions q WHERE q.topic_id = ? AND q.status = 'tasdiqlangan' AND q.auto = 1 AND q.usage IN ('mashq','musobaqa')`, userId, userId, topic)
   const fresh = rows.filter((r) => !r.seen).length
-  return shuffled(rows).sort((a, b) => a.seen - b.seen || Number(b.usage === 'mashq') - Number(a.usage === 'mashq'))
+  const order = shuffled(rows).sort((a, b) => a.seen - b.seen || Number(b.usage === 'mashq') - Number(a.usage === 'mashq'))
+  // Yozma masalalar test savollaridan bir necha barobar ko‘p: yangi savollar bitta test, bitta yozma tartibida olinadi
+  const turn = new Map<string, number>()
+  for (const open of [false, true]) order.filter((r) => !r.seen && (r.kind === 'open') === open).forEach((r, i) => turn.set(r.id, r.usage === 'mashq' ? i : i + rows.length))
+  return order.sort((a, b) => a.seen - b.seen || turn.get(a.id)! - turn.get(b.id)! || 0)
     .slice(0, review ? REVIEW_COUNT : practiceSize(fresh))
     .sort((a, b) => a.level.localeCompare(b.level)).map((r) => r.id)
 }
@@ -43,6 +48,11 @@ const own = (req: FastifyRequest) => {
 const itemsOf = (id: number) => all<PItem>('SELECT * FROM practice_items WHERE practice_id = ? ORDER BY pos', id)
 function view(i: PItem) {
   const q = get<QuestionRow>('SELECT * FROM questions WHERE id = ?', i.question_id)!
+  if (q.kind === 'open') {
+    const key = JSON.parse(q.answer) as string
+    // answer: 1 — to‘g‘ri, 0 — xato; correct doim 1, shunda test savollari bilan bir xil solishtiriladi
+    return { pos: i.pos, level: q.level, body: q.body, options: [], open: true, unit: readKey(key)?.unit ?? '', image: !!q.image, answer: i.answer, ...(i.answer === null ? {} : { correct: 1, typed: i.typed, key, solution: q.solution }) }
+  }
   return {
     pos: i.pos, level: q.level, body: q.body, options: permute(i.perm, JSON.parse(q.options) as string[]), image: !!q.image, answer: i.answer,
     // To‘g‘ri javob va yechim o‘quvchi javob bergandan keyin ochiladi
@@ -59,7 +69,8 @@ export function registerPractice(app: FastifyInstance) {
     const l = lectures()
     const topics = all<{ id: string }>(
       `SELECT t.id, t.book, t.num, t.name, t.grade, m.status, m.source, m.review_due AS reviewDue, m.updated_at AS updatedAt,
-         (SELECT count(*) FROM questions q WHERE q.topic_id = t.id AND q.status = 'tasdiqlangan' AND q.usage IN ('mashq','musobaqa')) AS questions
+         (SELECT count(*) FROM questions q WHERE q.topic_id = t.id AND q.status = 'tasdiqlangan' AND q.auto = 1 AND q.usage IN ('mashq','musobaqa')) AS questions,
+         (SELECT count(*) FROM questions q WHERE q.topic_id = t.id AND q.kind = 'open' AND q.status = 'tasdiqlangan') AS problems
        FROM topics t LEFT JOIN mastery m ON m.topic_id = t.id AND m.user_id = ? ORDER BY t.book, t.num`, u.id)
     return { grade, now: Date.now(), topics: topics.map((t) => ({ ...t, lecture: !!l[t.id] })) }
   })
@@ -77,7 +88,7 @@ export function registerPractice(app: FastifyInstance) {
     if (ids.length < (kind === 'review' ? REVIEW_COUNT : 5)) throw bad('Bu mavzuda hali yetarli mashq savoli yo‘q. O‘qituvchingizga ayting.')
     return { id: tx(() => {
       const p = Number(run('INSERT INTO practices (user_id, topic_id, kind, created_at) VALUES (?,?,?,?)', u.id, topic, kind, Date.now()).lastInsertRowid)
-      ids.forEach((q, i) => run('INSERT INTO practice_items (practice_id, pos, question_id, perm) VALUES (?,?,?,?)', p, i + 1, q, newPerm()))
+      ids.forEach((q, i) => run('INSERT INTO practice_items (practice_id, pos, question_id, perm) VALUES (?,?,?,?)', p, i + 1, q, newPerm(get<{ n: number }>('SELECT json_array_length(options) AS n FROM questions WHERE id = ?', q)!.n)))
       return p
     }) }
   })
@@ -94,15 +105,22 @@ export function registerPractice(app: FastifyInstance) {
     const p = own(req)
     const b = asBody(req.body)
     const pos = int(b, 'pos', 'Savol', 1, 20)
-    const answer = int(b, 'answer', 'Javob', 0, 3)
     const list = itemsOf(p.id)
     const i = list.find((x) => x.pos === pos)
     if (!i) throw notFound('Savol topilmadi.')
-    if (i.answer === null) tx(() => {
-      const q = get<QuestionRow>('SELECT * FROM questions WHERE id = ?', i.question_id)!
-      i.answer = answer
-      i.correct = answer === shownIndex(i.perm, JSON.parse(q.answer)) ? 1 : 0
-      run('UPDATE practice_items SET answer = ?, correct = ? WHERE practice_id = ? AND pos = ?', answer, i.correct, p.id, pos)
+    if (i.answer !== null) return view(i)
+    const q = get<QuestionRow>('SELECT * FROM questions WHERE id = ?', i.question_id)!
+    if (q.kind === 'open') {
+      i.typed = str(b, 'typed', 'Javob', 100)
+      const ok = checkTyped(i.typed, JSON.parse(q.answer))
+      if (ok === null) throw bad('Javobni o‘qib bo‘lmadi. Faqat son yozing: 12, 0,75, 3/4, 1 1/2, √3. Bir nechta bo‘lsa, orasiga ; qo‘ying.', 'unread')
+      i.correct = i.answer = Number(ok)
+    } else {
+      i.answer = int(b, 'answer', 'Javob', 0, i.perm.length - 1)
+      i.correct = Number(i.answer === shownIndex(i.perm, JSON.parse(q.answer)))
+    }
+    tx(() => {
+      run('UPDATE practice_items SET answer = ?, correct = ?, typed = ? WHERE practice_id = ? AND pos = ?', i.answer, i.correct, i.typed, p.id, pos)
       if (list.some((x) => x.answer === null)) return
       const ok = list.filter((x) => x.correct).length
       const passed = p.kind === 'review' ? ok >= REVIEW_PASS : ok / list.length >= PASS

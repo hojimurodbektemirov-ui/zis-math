@@ -167,7 +167,7 @@ html[data-theme='dark'] .s-err, html[data-theme='dark'] .school .s-danger { colo
 .s-x:hover { background: var(--s-soft); color: var(--ink); }
 
 /* ---------- savol ---------- */
-.s-q-body { font-size: 1.15rem; line-height: 1.6; max-width: 72ch; overflow-wrap: anywhere; }
+.s-q-body { white-space: pre-line; font-size: 1.15rem; line-height: 1.6; max-width: 72ch; overflow-wrap: anywhere; }
 .s-q-img { display: block; max-width: min(100%, 420px); max-height: 320px; margin-top: 12px; background: #fff; border-radius: 8px; padding: 8px; }
 .s-opts { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
 .s-opts > :is(button, li) { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px 8px 12px; border: 1px solid var(--s-line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 1.05rem; text-align: left; }
@@ -184,6 +184,14 @@ html[data-theme='dark'] .s-err, html[data-theme='dark'] .school .s-danger { colo
 .s-opts > .is-bad .s-letter, .s-opts > button.is-bad[aria-pressed] .s-letter { background: var(--bad); border-color: var(--bad); color: #fff; }
 html[data-theme='dark'] .s-opts > :is(.is-ok, .is-bad) .s-letter { color: #10161f; }
 .s-opts.is-static > li { min-height: 44px; font-size: 1rem; }
+.s-typed { display: grid; gap: 8px; margin: 16px 0 0; }
+.s-typed > div { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; min-height: 44px; padding: 8px 16px; border: 1px solid; border-radius: 12px; }
+.s-typed > .is-ok { background: var(--ok-wash); border-color: var(--ok); }
+.s-typed > .is-bad { background: var(--bad-wash); border-color: var(--bad); }
+.s-typed dt { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.s-typed dd { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.s-answer { display: grid; gap: 12px; margin-top: 16px; max-width: 480px; }
+.s-question > .btn { margin-top: 16px; }
 .s-review, .s-question, .s-mini { margin-top: 12px; }
 .s-review-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .s-review-head > .s-actions { margin-left: auto; }

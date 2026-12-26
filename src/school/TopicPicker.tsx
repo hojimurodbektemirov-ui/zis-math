@@ -10,7 +10,7 @@ export function TopicPicker({ grade, usages, value, onChange }: { grade: number 
   const counts = useMemo(() => {
     const m = new Map<string, Record<Level, number>>()
     for (const c of load.data?.counts ?? []) {
-      if (c.status !== 'tasdiqlangan' || !usages.includes(c.usage)) continue
+      if (c.kind !== 'choice' || c.status !== 'tasdiqlangan' || !usages.includes(c.usage)) continue
       const r = m.get(c.topic_id) ?? { A: 0, B: 0, C: 0 }
       r[c.level] += c.n
       m.set(c.topic_id, r)

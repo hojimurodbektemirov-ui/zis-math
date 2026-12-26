@@ -53,11 +53,11 @@ const MIGRATIONS = [
     topic_id TEXT NOT NULL REFERENCES topics(id),
     grade INTEGER NOT NULL,
     level TEXT NOT NULL CHECK (level IN ('A','B','C')),
-    -- Hozircha faqat 'choice'. Moslashtirish va ochiq javob (Milliy sertifikat) uchun joy: 'match', 'open'
+    -- 'choice' — 4 variantli test, 'match' — 6 variantli moslashtirish, 'open' — yozma javob
     kind TEXT NOT NULL DEFAULT 'choice',
     body TEXT NOT NULL,
-    options TEXT NOT NULL,             -- JSON: kind='choice' uchun 4 ta matn
-    answer TEXT NOT NULL,              -- JSON: kind='choice' uchun to‘g‘ri variant indeksi (0–3)
+    options TEXT NOT NULL,             -- JSON: variantlar matni; 'open' uchun []
+    answer TEXT NOT NULL,              -- JSON: to‘g‘ri variant indeksi; 'open' uchun javob matni
     solution TEXT NOT NULL DEFAULT '',
     image TEXT REFERENCES images(name),
     lecture_ref TEXT NOT NULL,
@@ -198,6 +198,12 @@ const MIGRATIONS = [
     at INTEGER NOT NULL, user_id INTEGER REFERENCES users(id),
     action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT ''
   );
+  `,
+  /* sql */ `
+  -- Yozma javobli va moslashtirish savollari (kind = 'open', 'match')
+  ALTER TABLE questions ADD COLUMN auto INTEGER NOT NULL DEFAULT 1;  -- 0: javobni dastur baholay olmaydi, savol faqat “Masalalar to‘plami”da chiqadi
+  ALTER TABLE practice_items ADD COLUMN typed TEXT;                  -- 'open': o‘quvchi yozgan javob; answer 1 — to‘g‘ri, 0 — xato
+  CREATE INDEX questions_kind ON questions(topic_id, kind, status);
   `,
 ]
 

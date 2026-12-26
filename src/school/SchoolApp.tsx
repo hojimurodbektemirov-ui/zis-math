@@ -9,6 +9,7 @@ import { QuestionsPage, TopicsPage } from './head'
 import { ImportPage } from './Import'
 import { Login, PasswordForm } from './Login'
 import { SessionContext, type Session } from './session'
+import { ProblemsPage } from './Problems'
 import { ContestReview, LecturePage, PracticePage, ResultPage, StudentHome, StudentTopics } from './student'
 import { ClassPage, ExamDetail, ExamList, ExamNew } from './teacher'
 import { ContestHost, ContestList, ContestNew } from './teacherContest'
@@ -16,9 +17,9 @@ import { Act, Dialog, Empty, Loading } from './ui'
 import './school.css'
 
 const NAV: Record<Role, [string, string][]> = {
-  student: [['', 'Bosh sahifa'], ['mavzular', 'Mavzular']],
-  teacher: [['', 'Imtihonlar'], ['musobaqalar', 'Musobaqalar'], ['sinf', 'Sinflar']],
-  head: [['', 'Imtihonlar'], ['musobaqalar', 'Musobaqalar'], ['sinf', 'Sinflar'], ['savollar', 'Savollar']],
+  student: [['', 'Bosh sahifa'], ['mavzular', 'Mavzular'], ['masalalar', 'Masalalar']],
+  teacher: [['', 'Imtihonlar'], ['musobaqalar', 'Musobaqalar'], ['sinf', 'Sinflar'], ['masalalar', 'Masalalar']],
+  head: [['', 'Imtihonlar'], ['musobaqalar', 'Musobaqalar'], ['sinf', 'Sinflar'], ['masalalar', 'Masalalar'], ['savollar', 'Savollar']],
   admin: [['', 'Foydalanuvchilar'], ['zaxira', 'Zaxira nusxalar'], ['jurnal', 'Jurnal']],
 }
 export const ROLE_NAME: Record<Role, string> = { student: 'O‘quvchi', teacher: 'O‘qituvchi', head: 'Bosh o‘qituvchi', admin: 'Administrator' }
@@ -108,6 +109,7 @@ function Pages({ role }: { role: Role }) {
       <Route index element={<StudentHome />} />
       <Route path="mavzular" element={<StudentTopics />} />
       <Route path="mavzu/:id" element={<LecturePage />} />
+      <Route path="masalalar" element={<ProblemsPage />} />
       <Route path="mashq/:id" element={<PracticePage />} />
       <Route path="natija/:id" element={<ResultPage />} />
       <Route path="musobaqa/:id" element={<ContestPlay />} />
@@ -131,6 +133,7 @@ function Pages({ role }: { role: Role }) {
       <Route path="musobaqalar" element={<ContestList />} />
       <Route path="yangi-musobaqa" element={<ContestNew />} />
       <Route path="sinf" element={<ClassPage />} />
+      <Route path="masalalar" element={<ProblemsPage />} />
       <Route path="mavzu/:id" element={<LecturePage />} />
       {role === 'head' && <><Route path="savollar" element={<QuestionsPage />} /><Route path="savollar/yuklash" element={<ImportPage />} /><Route path="savollar/mavzular" element={<TopicsPage />} /></>}
       {none}

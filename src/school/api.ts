@@ -65,6 +65,6 @@ export type Role = 'student' | 'teacher' | 'head' | 'admin'
 export interface User { id: number; login: string; role: Role; firstName: string; lastName: string; className: string | null; mustChange: boolean }
 export type Level = 'A' | 'B' | 'C'
 export interface Topic { id: string; book: string; num: number; name: string; grade: number }
-export interface TopicCount { topic_id: string; level: Level; usage: string; status: string; n: number }
+export interface TopicCount { topic_id: string; kind: 'choice' | 'match' | 'open'; level: Level; usage: string; status: string; n: number }
 export interface SchoolClass { id: number; grade: number; letter: string; students: number }
-export interface Question { pos: number; body: string; options: string[]; image: boolean; level?: Level; answer?: number | null; correct?: number; solution?: string; topic?: string; topicId?: string }
+export interface Question { pos: number; body: string; options: string[]; image: boolean; level?: Level; answer?: number | null; correct?: number; solution?: string; topic?: string; topicId?: string; open?: boolean; unit?: string; typed?: string; key?: string }
