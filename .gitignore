@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Maktab bazasi, zaxira nusxalar, ma'ruzalar va sozlamalar: ochiq repoga tushmasin
+/data
+.env
+*.db
+*.db-wal
+*.db-shm
+Savollar-bazasi*.xlsx

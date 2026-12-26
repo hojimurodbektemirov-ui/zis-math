@@ -1,0 +1,20 @@
+# Docker’siz o‘rnatish uchun: /etc/systemd/system/zis-math.service
+[Unit]
+Description=ZIS Matematika
+After=network.target
+
+[Service]
+User=zis
+WorkingDirectory=/opt/zis-math
+EnvironmentFile=/opt/zis-math/.env
+Environment=NODE_ENV=production TZ=Asia/Tashkent
+ExecStart=/usr/bin/node server/index.ts
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/zis-math/data
+
+[Install]
+WantedBy=multi-user.target

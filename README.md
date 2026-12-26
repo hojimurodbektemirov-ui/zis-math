@@ -80,3 +80,7 @@ Barcha masalalar shu loyiha uchun yangidan tuzilgan, boshqa platformalardan ko�
 5. **Ochiq masalalar va isbotlar:** IRN superfinali va olimpiada uchun yozma yechimni o‘qituvchi tekshiradigan rejim.
 6. **Video va jonli darslar:** har bir darsga ustozning qisqa videosi, YouTube/Telegram integratsiyasi.
 7. **Mobil ilova (PWA):** oflayn rejim, bildirishnomalar.
+
+## Maktab bo‘limi (server bilan)
+
+Oylik imtihon, musobaqa, xatolar ustida ishlash va hisobotlar `server/` va `src/school/` da. O‘rnatish va ishlatish: [docs/MAKTAB.md](docs/MAKTAB.md).

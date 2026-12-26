@@ -36,6 +36,7 @@ export function Layout() {
             <NavLink to="/atlas">{t('navAtlas')}</NavLink>
             <NavLink to="/progress">{t('navProgress')}</NavLink>
             <NavLink to="/ustoz">{t('navTeacher')}</NavLink>
+            {import.meta.env.VITE_SCHOOL && <NavLink to="/maktab">{t('navSchool')}</NavLink>}
           </nav>
           <div className="topbar-meta">
             {p.streak.count > 0 && <span className="chip chip-sun" title={t('streak', { n: p.streak.count })}>{t('streak', { n: p.streak.count })}</span>}
