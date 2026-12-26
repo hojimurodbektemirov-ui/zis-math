@@ -31,9 +31,9 @@
   --graph-grid: #e6e0d4;
   --dot: rgba(17, 16, 20, 0.13);
 
-  --font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
-  --font-body: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: 'Unbounded Variable', 'Onest Variable', system-ui, sans-serif;
+  --font-body: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --bw: 2px;
   --r-sm: 0px;
@@ -710,7 +710,7 @@ html[data-theme='eye'] .keys { background: #e4d9c6; color: #33261f; }
   --sun: #f2b630; --sun-wash: #fbecc6; --tide: #1f3a5f; --ember: #e2703a;
   --bar: #2b1e1a; --on-bar: #fffaf1; --on-bar-2: #d8cbbb; --graph-grid: #ece2d2;
   --w1: #f2b630; --w2: #e2703a; --w3: #a3164a; --w4: #1f3a5f; --w5: #f5ede0;
-  --font-display: 'Fraunces', Georgia, serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
   --bw: 1px; --r: 20px;
   --hard: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 0 #eadcc6, 0 4px 0 #e3d2b8, 0 18px 34px -18px rgba(70, 35, 20, 0.35);
   --hard-sm: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 0 #e6d7c0, 0 10px 22px -14px rgba(70, 35, 20, 0.3);

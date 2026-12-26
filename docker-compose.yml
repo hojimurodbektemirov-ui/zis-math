@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    # Tashqaridan to‘g‘ridan-to‘g‘ri ochilmaydi, faqat Caddy orqali (HTTPS)
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./data:/data"]
+    environment:
+      TRUST_PROXY: loopback,uniquelocal
+      SCHOOL_NETWORKS: ${SCHOOL_NETWORKS:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    # host tarmog‘i: o‘quvchi kompyuterining haqiqiy manzili kerak, “faqat maktabdan” qoidasi shunga tayanadi
+    network_mode: host
+    environment: { DOMAIN: "${DOMAIN:?.env faylida DOMAIN yozilmagan}" }
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+volumes: { caddy: {} }

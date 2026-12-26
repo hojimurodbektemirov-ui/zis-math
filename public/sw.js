@@ -1,6 +1,6 @@
 /* Oflayn rejim (ProStudent’dagi kabi): sayt bir marta ochilgach, darslar internetsiz ham ochiladi.
    Sahifa — avval internet, bo‘lmasa kesh. Vite xeshli fayllar (assets/*) va shriftlar — avval kesh. */
-const VERSION = 'zis-math-v1'
+const VERSION = 'zis-math-v2'
 self.addEventListener('install', (ev) => {
   ev.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', 'index.html', 'favicon.svg'])).then(() => self.skipWaiting()))
 })
@@ -15,9 +15,8 @@ self.addEventListener('fetch', (ev) => {
   const r = ev.request
   if (r.method !== 'GET') return
   const u = new URL(r.url)
-  const same = u.origin === self.location.origin
-  const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)
-  if (!same && !fonts) return
+  // Maktab serveri javoblari hech qachon keshlanmaydi: savollar, ballar va kirish holati doim yangi bo‘lishi shart
+  if (u.origin !== self.location.origin || u.pathname.startsWith('/api/')) return
   if (r.mode === 'navigate') {
     ev.respondWith(fetch(r).then((res) => put(r, res)).catch(() => caches.match(r).then((m) => m || caches.match('index.html'))))
     return

@@ -7,6 +7,7 @@ const dict = {
   navTracks: { uz: 'Yo‘nalishlar', ru: 'Направления', en: 'Tracks' },
   navProgress: { uz: 'Natijalarim', ru: 'Мои результаты', en: 'My progress' },
   navTeacher: { uz: 'Ustozlar', ru: 'Учителя', en: 'Teachers' },
+  navSchool: { uz: 'Maktab', ru: 'Школа', en: 'School' },
   teachersMore: { uz: 'Ustozlar haqida', ru: 'Об учителях', en: 'About the teachers' },
   heroTitle: {
     uz: 'Matematikani tushunib o‘rganing',

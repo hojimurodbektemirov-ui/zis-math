@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { LangProvider } from './lib/i18n'
@@ -12,11 +13,15 @@ import { ProgressPage } from './pages/ProgressPage'
 import { TeacherPage } from './pages/TeacherPage'
 import { TrackPage } from './pages/TrackPage'
 
+// Imtihon, musobaqa va hisobotlar maktab serveri bilan ishlaydi (server/). Alohida bo‘lak bo‘lib, kerak bo‘lganda yuklanadi.
+const SchoolApp = lazy(() => import('./school/SchoolApp'))
+
 export default function App() {
   return (
     <LangProvider>
       <HashRouter>
         <Routes>
+          <Route path="maktab/*" element={<Suspense fallback={null}><SchoolApp /></Suspense>} />
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="atlas" element={<AtlasPage />} />
