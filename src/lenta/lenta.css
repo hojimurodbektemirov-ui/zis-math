@@ -1,0 +1,72 @@
+/* Tajribalar lentasi: har ekran bitta rang, bitta rasm, bitta tortiladigan tugma. */
+.xp { position: relative; height: 100%; min-height: 480px; overflow: hidden; }
+.xp-lesson { height: clamp(500px, 76svh, 720px); }
+@media (min-width: 861px) { .xp-lesson { --pad: max(32px, calc((100% - var(--wrap)) / 2)); } }
+.xp canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: ew-resize; }
+.xp-txt { position: absolute; left: var(--pad); top: 50%; transform: translateY(-64%); width: min(33vw, 470px); display: grid; gap: 16px; pointer-events: none; }
+.xp-txt :is(h1, h2) { font-size: min(6vw, 6.2rem, calc(min(33vw, 470px) / (0.58 * var(--n)))); font-weight: 900; line-height: 0.93; letter-spacing: -0.045em; }
+@media (min-width: 861px) { .is-high .xp-txt { transform: translateY(-100%); } }
+.xp-txt p { font-size: 1.2rem; font-weight: 500; max-width: 27ch; }
+.xp-txt .xp-tag { font-size: 1rem; }
+.xp-bar { --ink-b: #14110f; position: absolute; left: var(--pad); right: 88px; bottom: 24px; min-height: 88px; display: flex; align-items: center; gap: 12px 24px; padding: 12px 14px 12px 28px; border-radius: 26px; background: #fff; color: var(--ink-b); }
+.xp-lesson .xp-bar { right: var(--pad); }
+.xp-val { flex: 0 0 auto; min-width: min(25vw, 330px); font-weight: 900; font-size: clamp(1.3rem, 2.2vw, 2.1rem); line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xp-val.is-long { white-space: normal; font-size: 1.3rem; max-width: 18ch; }
+.xp-bar input { appearance: none; flex: 1; min-width: 0; height: 52px; margin: 0; background: none; cursor: pointer; }
+.xp-bar input::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--bg) var(--p), #e4e2df var(--p)); }
+.xp-bar input::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--bg) var(--p), #e4e2df var(--p)); }
+.xp-bar input::-webkit-slider-thumb { appearance: none; width: 52px; height: 52px; margin-top: -19px; border-radius: 50%; border: 15px solid var(--ink-b); background: #fff; }
+.xp-bar input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 15px solid var(--ink-b); background: #fff; }
+.xp-bar :focus-visible { outline-color: var(--ink-b) !important; }
+.xp-go { min-height: 64px; padding: 0 28px; border: 0; border-radius: 18px; background: var(--ink-b); color: #fff; font-weight: 700; white-space: nowrap; transition: background-color var(--dur), transform 100ms; }
+.xp-go:hover { background: #3a332e; }
+.xp-go:active { transform: scale(0.97); }
+.xp-why { flex: 1; min-width: 0; font-weight: 500; line-height: 1.4; }
+.xp-why:focus { outline: none; }
+.xp-acts { display: flex; align-items: center; gap: 4px; }
+.xp-quiet { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: none; color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.xp-quiet:hover { background: #efecea; }
+
+.feed { height: calc(100svh - var(--top)); overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; position: relative; }
+.feed::-webkit-scrollbar { display: none; }
+.feed > * { scroll-snap-align: start; scroll-snap-stop: always; }
+.rail { position: fixed; z-index: 5; right: 20px; top: calc(50% + var(--top) / 2); transform: translateY(-50%); display: grid; }
+.rail button { width: 44px; height: min(44px, calc((100svh - var(--top) - 40px) / 16)); display: grid; place-items: center; border: 0; padding: 0; background: none; color: inherit; }
+.rail i { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid currentColor; transition: transform var(--dur); }
+.rail .ok i { background: currentColor; }
+.rail [aria-current='true'] i { transform: scale(1.7); }
+.rail :focus-visible { outline-color: currentColor; outline-offset: -4px; }
+
+/* oxirgi ekran: hamma mavzular */
+.topics { min-height: 100%; padding: 48px 0 56px; background: var(--card); }
+.topics h2 { font-size: clamp(2.4rem, 5vw, 5rem); font-weight: 900; margin-bottom: 28px; }
+.topic-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.topic-grid a { height: 100%; min-height: 168px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 18px 14px 18px 18px; border-radius: 24px; text-decoration: none; transition: transform var(--dur) var(--ease); }
+.topic-grid a:hover { transform: translateY(-4px); }
+.topic-grid b { font-weight: 900; font-size: 4rem; line-height: 0.85; letter-spacing: -0.06em; }
+.topic-grid .is-wide { grid-column: span 2; }
+.topic-grid .is-wide a { min-height: 132px; }
+.topic-grid .is-wide b { font-size: 1.9rem; line-height: 1; letter-spacing: -0.04em; }
+.topic-grid span { font-weight: 500; line-height: 1.25; hyphens: auto; }
+
+@media (max-width: 860px) {
+  .xp-lesson { height: clamp(520px, 84svh, 680px); }
+  .xp-txt { left: 20px; right: 20px; width: auto; top: 20px; transform: none; gap: 8px; }
+  .xp-txt :is(h1, h2) { font-size: clamp(2.5rem, 12.5vw, 4rem); }
+  .xp-txt p { font-size: 1.05rem; }
+  .xp-bar, .xp-lesson .xp-bar { left: 12px; right: 12px; bottom: 12px; min-height: 0; flex-wrap: wrap; gap: 4px 12px; padding: 14px 16px; border-radius: 24px; }
+  .xp-val { flex: 1 1 100%; min-width: 0; font-size: 1.5rem; }
+  .xp-val.is-long { max-width: none; font-size: 1.2rem; }
+  .xp-why { flex: 1 1 100%; }
+  .xp-acts { width: 100%; justify-content: space-between; }
+  .xp-quiet { padding: 0 8px; }
+  .xp-go { min-height: 56px; padding: 0 20px; }
+  .rail { display: none; }
+  .topic-grid { grid-template-columns: 1fr 1fr; }
+  .topic-grid a { min-height: 136px; }
+}
+@media (max-height: 620px) and (min-width: 861px) {
+  .xp-txt { top: 24px; transform: none; gap: 12px; }
+  .xp-txt :is(h1, h2) { font-size: clamp(2.4rem, 11vh, 4rem); }
+  .xp-bar { min-height: 76px; bottom: 16px; }
+}

@@ -1,6 +1,6 @@
 import { MathText } from '../components/MathText'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, post, useLoad, type Question } from './api'
 import { useSession } from './session'
 import { TypedAnswer } from './TypedAnswer'
@@ -23,7 +23,8 @@ export function StudentHome() {
   const exams = useLoad<MyExams>('/my/exams', 10_000)
   const topics = useLoad<MyTopics>('/my/topics')
   const contests = useLoad<MyContests>('/my/contests')
-  const [code, setCode] = useState('')
+  const [query] = useSearchParams()
+  const [code, setCode] = useState(() => (query.get('kod') ?? '').replace(/\D/g, '').slice(0, 6))
   const [solved, setSolved] = useState(0)
   const join = useForm(async () => {
     if (code.length !== 6) throw new Error('Ekrandagi 6 raqamni to‘liq yozing.')

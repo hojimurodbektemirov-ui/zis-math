@@ -30,6 +30,14 @@ npm run build    # dist/ — istalgan statik hostingga qo‘yiladi
 
 Har bir dars: qisqa nazariya, qoida, yechilgan misol, so‘ng cheksiz mashq. Masalalarning aksariyati generator — har safar yangi sonlar bilan chiqadi.
 
+## Dizayn: uchta o‘yin bitta saytda
+
+- **Shahar** (`src/city/`, bosh sahifa) — 3D orol, har bino bitta sinf. To‘g‘ri javob koshin qo‘yadi: 5 koshin bir qavat, 15 koshin butun bino. 3D (three.js) alohida bo‘lakda yuklanadi; u kelguncha yoki WebGL bo‘lmasa tayyor rasm turadi. Binolar shakli o‘zgarsa, rasmlar `scripts/city-shots.mjs` bilan qayta olinadi.
+- **Tajribalar** (`src/lenta/`, `/tajriba`) — 15 ta tortib ko‘riladigan tajriba, 1-sinfdan 11-sinfgacha. Har biri o‘z darsining boshida ham turadi.
+- **Bellashuv** (`src/arqon/`, `/bellashuv`) — arqon tortish: kompyuterga qarshi yoki doskada ikki jamoa (chap jamoa 1–4, o‘ng jamoa 7–0 tugmalari). Maktab rejimida ustoz bergan kod shu yerda kiritiladi.
+
+Ranglar va o‘lchamlar `src/index.css` boshida, yo‘nalish ranglari `src/lib/tone.ts` da. “Ko‘zni asrash” rejimida harakat butunlay to‘xtaydi.
+
 ## ZIS oilasidan olingan imkoniyatlar
 
 - **3 ta ko‘rinish rejimi** (ZIS English va ProStudent kabi): oddiy, ko‘zni asrash (iliq ranglar, harakatsiz) va qorong‘i. Tanlov brauzerda saqlanadi.

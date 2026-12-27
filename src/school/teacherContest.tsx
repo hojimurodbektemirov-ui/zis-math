@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { RopeStrip } from '../arqon/RopeStrip'
 import { MathText } from '../components/MathText'
 import { post, useLoad, type Level, type Question, type SchoolClass } from './api'
 import { useLeft, useLive, type HostLive, type TeamRow } from './live'
@@ -136,7 +137,7 @@ export function ContestHost() {
             {d.phase === 'question' ? <><span>{d.players} o‘quvchidan {d.answered} tasi javob berdi</span><span className={`s-timer ${(left ?? 0) < 6000 ? 'is-late' : ''}`} role="timer">{clock(left ?? 0)}</span></> : <span>{d.hold || d.endsAt === null ? 'To‘xtab turibdi' : `${d.cur === d.total ? 'G‘oliblar' : 'Keyingi savol'} ${Math.ceil((left ?? 0) / 1000)} soniyadan keyin`}</span>}
           </div>
           <div className="s-stage-q"><QuestionBody q={d.question} image={`/api/contests/${d.id}/items/${d.cur}/image`} /></div>
-          {d.question.distribution ? <div className="s-two"><Bars q={d.question} d={d.question.distribution} /><Podium d={d} title={d.kind === 'team' ? 'Jamoalar' : 'Birinchi beshlik'} /></div>
+          {d.question.distribution ? <div className="s-two"><Bars q={d.question} d={d.question.distribution} /><Podium d={d} title={d.kind === 'team' ? 'Jamoalar' : 'Birinchi beshlik'} /><Tug d={d} /></div>
             : <ul className="s-opts is-static is-stage">{d.question.options.map((o, i) => <li key={i}><span className="s-letter">{LETTERS[i]}</span><MathText text={o} /></li>)}</ul>}
           <div className="s-actions">
             {!(d.hold || (d.phase === 'reveal' && d.endsAt === null)) && <Act run={act('hold')}>{d.phase === 'question' ? 'Javobdan keyin to‘xtab turish' : 'To‘xtab turish'}</Act>}
@@ -152,6 +153,13 @@ export function ContestHost() {
       {dialog === 'stop' && <Confirm title="Musobaqa hozir tugatilsinmi?" action="Tugatish" onClose={() => setDialog(null)} run={() => post(`/contests/${id}/finish`)}><p>Shu paytgacha yig‘ilgan ballar bilan g‘oliblar aniqlanadi.</p></Confirm>}
     </div>
   )
+}
+
+/** Birinchi ikki jamoa (yoki o‘quvchi) o‘rtasidagi arqon: ballar farqi qancha katta bo‘lsa, shuncha tortilgan. */
+function Tug({ d }: { d: HostLive }) {
+  const rows = d.kind === 'team' ? d.teams.map((t) => ({ name: `${t.team}-jamoa`, points: t.points })) : d.top
+  const [a, b] = [...rows].sort((x, y) => y.points - x.points).slice(0, 2).sort((x, y) => x.name.localeCompare(y.name))
+  return b && a.points + b.points > 0 ? <RopeStrip left={a} right={b} /> : null
 }
 
 function Podium({ d, title, big }: { d: HostLive; title: string; big?: boolean }) {

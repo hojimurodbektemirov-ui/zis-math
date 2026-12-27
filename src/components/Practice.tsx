@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { isCorrect } from '../lib/check'
 import { useLang } from '../lib/i18n'
 import { buildSession } from '../lib/session'
@@ -11,7 +11,7 @@ type Status = 'idle' | 'retry' | 'correct' | 'wrong'
 
 export function ExerciseCard({
   ex, index, total, onResolved, autoFocus = true,
-}: { ex: Exercise; index: number; total: number; onResolved: (firstTry: boolean) => void; autoFocus?: boolean }) {
+}: { ex: Exercise; index: number; total: number; onResolved: (firstTry: boolean, correct: boolean) => void; autoFocus?: boolean }) {
   const { t } = useLang()
   const [value, setValue] = useState('')
   const [picked, setPicked] = useState<number | null>(null)
@@ -21,6 +21,7 @@ export function ExerciseCard({
   const [attempts, setAttempts] = useState(0)
   const [pad, setPad] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches)
   const inputRef = useRef<HTMLInputElement>(null)
+  const id = useId()
   const done = status === 'correct' || status === 'wrong'
 
   useEffect(() => { if (autoFocus) inputRef.current?.focus() }, [autoFocus])
@@ -31,9 +32,9 @@ export function ExerciseCard({
     const ok = isCorrect(ex, ex.kind === 'choice' ? picked! : value)
     const n = attempts + 1
     setAttempts(n)
-    if (ok) { setStatus('correct'); onResolved(n === 1) }
+    if (ok) { setStatus('correct'); onResolved(n === 1, true) }
     else if (n === 1) setStatus('retry')
-    else { setStatus('wrong'); setShowSol(true); onResolved(false) }
+    else { setStatus('wrong'); setShowSol(true); onResolved(false, false) }
   }
 
   return (
@@ -58,15 +59,15 @@ export function ExerciseCard({
           </div>
         ) : (
           <div className="input-row">
-            <label htmlFor="ans" className="input-label">
+            <label htmlFor={id} className="input-label">
               {ex.label ? <MathText text={ex.label} /> : t('yourAnswer')}
             </label>
-            <input id="ans" ref={inputRef} value={value} disabled={done} inputMode="decimal" autoComplete="off"
+            <input id={id} ref={inputRef} value={value} disabled={done} inputMode="decimal" autoComplete="off"
               onChange={(e) => { setValue(e.target.value); if (status === 'retry') setStatus('idle') }}
-              aria-describedby="ans-help" />
+              aria-describedby={`${id}-h`} />
             {ex.unit && <span className="input-unit">{ex.unit}</span>}
-            <small id="ans-help" className="muted">{t('answerHint')}
-              {!done && <button type="button" className="pad-toggle" aria-expanded={pad} onClick={() => setPad(!pad)}>⌨ {pad ? t('keypadHide') : t('keypad')}</button>}
+            <small id={`${id}-h`} className="muted">{t('answerHint')}
+              {!done && <button type="button" className="pad-toggle" aria-expanded={pad} onClick={() => setPad(!pad)}>{pad ? t('keypadHide') : t('keypad')}</button>}
             </small>
             {pad && !done && <Keypad value={value} disabled={done} onChange={(v) => { setValue(v); if (status === 'retry') setStatus('idle') }} />}
           </div>

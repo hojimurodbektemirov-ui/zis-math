@@ -17,20 +17,20 @@ export function CertificatePage() {
 
   if (!earned || !p.profile.name) {
     return (
-      <section className="empty">
+      <section className="wrap empty">
         <p>{!earned ? t('certLocked') : t('certNeedName')}</p>
         <Link to={!earned ? `/t/${track.id}` : '/progress'} className="btn btn-primary">{!earned ? tr(track.title) : t('profile')}</Link>
       </section>
     )
   }
   return (
-    <>
+    <div className="wrap">
       <div className="cert-actions no-print">
         <Link to={`/t/${track.id}`}>{tr(track.title)}</Link>
         <button className="btn btn-primary" onClick={() => window.print()}>{t('certPrint')}</button>
       </div>
       <article className="cert">
-        <p className="cert-brand">ZIS-math · Zafar International School</p>
+        <p className="cert-brand">ZIS-math, Zafar International School</p>
         <h1>{t('certificate')}</h1>
         <p className="cert-name">{p.profile.name}</p>
         <p>{t('certBody')}</p>
@@ -38,6 +38,6 @@ export function CertificatePage() {
         <p className="muted">{new Date(last).toLocaleDateString()}</p>
         <p className="muted small">{t('certNote')}</p>
       </article>
-    </>
+    </div>
   )
 }
