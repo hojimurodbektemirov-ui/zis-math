@@ -6,6 +6,7 @@ import { isAuto } from './answers.ts'
 import { me } from './auth.ts'
 import { all, audit, get, marks, run, tx } from './db.ts'
 import { AppError, asBody, bad, int, notFound, oneOf, str, strings } from './util.ts'
+import { NOT_THIS_WEEK, weekStart } from './week.ts'
 import type { Level } from './variants.ts'
 
 export const USAGES = ['imtihon', 'musobaqa', 'mashq'] as const
@@ -223,15 +224,15 @@ export function registerQuestions(app: FastifyInstance) {
   app.get('/api/problems', { config: { roles: ['student', 'teacher', 'head'] } }, async (req) => {
     const q = req.query as Record<string, string>
     const level = ['A', 'B', 'C'].includes(q.level) ? q.level : ''
-    const where = `topic_id = ? AND kind = 'open' AND status = 'tasdiqlangan' ${level && 'AND level = ?'}`
-    const p = [q.topic ?? '', ...(level ? [level] : [])]
+    const where = `topic_id = ? AND kind = 'open' AND status = 'tasdiqlangan' AND ${NOT_THIS_WEEK} ${level && 'AND level = ?'}`
+    const p = [q.topic ?? '', weekStart(), ...(level ? [level] : [])]
     const total = get<{ n: number }>(`SELECT count(*) AS n FROM questions WHERE ${where}`, ...p)!.n
     const page = Math.max(1, Math.trunc(Number(q.page)) || 1)
     const rows = all<QuestionRow>(`SELECT * FROM questions WHERE ${where} ORDER BY id LIMIT 20 OFFSET ?`, ...p, (page - 1) * 20)
     return { total, page, pages: Math.max(1, Math.ceil(total / 20)), rows: rows.map((r) => ({ id: r.id, level: r.level, body: r.body, image: !!r.image, answer: JSON.parse(r.answer), solution: r.solution })) }
   })
   app.get('/api/problems/topics', { config: { roles: ['student', 'teacher', 'head'] } }, async () => ({
-    topics: all(`SELECT t.id, t.book, t.num, t.name, t.grade, count(*) AS n FROM topics t JOIN questions q ON q.topic_id = t.id WHERE q.kind = 'open' AND q.status = 'tasdiqlangan' GROUP BY t.id ORDER BY t.book, t.num`),
+    topics: all(`SELECT t.id, t.book, t.num, t.name, t.grade, count(*) AS n FROM topics t JOIN questions q ON q.topic_id = t.id WHERE q.kind = 'open' AND q.status = 'tasdiqlangan' AND q.${NOT_THIS_WEEK} GROUP BY t.id ORDER BY t.book, t.num`, weekStart()),
   }))
   app.get('/api/problems/:id/image', { config: { roles: ['student', 'teacher', 'head'] } }, async (req, reply) =>
     sendImage(reply, get<{ image: string }>(`SELECT image FROM questions WHERE id = ? AND kind = 'open' AND status = 'tasdiqlangan'`, (req.params as { id: string }).id)?.image))

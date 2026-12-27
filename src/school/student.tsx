@@ -3,7 +3,9 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, post, useLoad, type Question } from './api'
 import { useSession } from './session'
+import { TypedAnswer } from './TypedAnswer'
 import { Act, Await, dateText, Empty, Field, LevelTag, monthShort, Notice, Options, PageHead, QuestionBody, Reviewed, tone, TypedResult, useForm, whenText } from './ui'
+import { Badges, WeekCard } from './Week'
 
 interface MyExams {
   inSchool: boolean
@@ -22,6 +24,7 @@ export function StudentHome() {
   const topics = useLoad<MyTopics>('/my/topics')
   const contests = useLoad<MyContests>('/my/contests')
   const [code, setCode] = useState('')
+  const [solved, setSolved] = useState(0)
   const join = useForm(async () => {
     if (code.length !== 6) throw new Error('Ekrandagi 6 raqamni to‘liq yozing.')
     nav(`/maktab/musobaqa/${(await post<{ id: number }>('/contests/join', { code })).id}`)
@@ -64,6 +67,8 @@ export function StudentHome() {
         </div>
       </div>
 
+      <WeekCard onDone={() => setSolved(solved + 1)} />
+
       <section>
         <h2>Natijalarim</h2>
         <Await of={exams}>{(d) => d.done.length ? (
@@ -74,6 +79,8 @@ export function StudentHome() {
         ) : <Empty title="Hali imtihon topshirmagansiz">Birinchi imtihondan keyin ballaringiz va o‘sishingiz shu yerda ko‘rinadi.</Empty>}</Await>
         {!!contests.data?.contests.some((c) => c.status === 'finished') && <><h3>Musobaqalar</h3><ul className="s-list">{contests.data.contests.filter((c) => c.status === 'finished').slice(0, 8).map((c) => <li key={c.id}><Link to={`/maktab/musobaqa/${c.id}/xatolar`}>{c.title}</Link><span className="muted">{dateText(c.createdAt)}</span><b className="s-num">{c.correct} / {c.total}</b></li>)}</ul></>}
       </section>
+
+      <Badges key={solved} />
     </>
   )
 }
@@ -214,22 +221,6 @@ export function PracticePage() {
         </>
       )
     }}</Await>
-  )
-}
-function TypedAnswer({ unit, onSend }: { unit?: string; onSend: (typed: string) => Promise<void> }) {
-  const [v, setV] = useState('')
-  const f = useForm(async () => { if (!v.trim()) throw new Error('Avval javobni yozing.'); await onSend(v.trim()) })
-  return (
-    <form className="s-answer" onSubmit={f.onSubmit} noValidate>
-      <Field label={unit ? `Javob, ${unit}` : 'Javob'} error={f.error} hint="Masalan: 0,75 yoki 3/4, 1 1/2, 2√3. Bir nechta javob orasiga ; qo‘ying.">
-        <input className="text-input" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={100} value={v} onChange={(e) => { setV(e.target.value); f.setError('') }} />
-      </Field>
-      <div className="s-actions">
-        <button type="button" className="btn btn-quiet" aria-label="Ildiz belgisini qo‘shish" onClick={() => setV(v + '√')}>√</button>
-        <button type="button" className="btn btn-quiet" aria-label="Pi sonini qo‘shish" onClick={() => setV(v + 'π')}>π</button>
-        <button className="btn btn-primary" disabled={f.busy}>Javobni tekshirish</button>
-      </div>
-    </form>
   )
 }
 const SolutionText = ({ text }: { text: string }) => <MathText as="div" className="s-sol-text" text={text} />

@@ -6,6 +6,7 @@ import { lectures } from './lectures.ts'
 import { markWeak } from './mastery.ts'
 import { sendImage, type QuestionRow } from './questions.ts'
 import { asBody, bad, DAY, idParam, int, newPerm, notFound, oneOf, permute, shownIndex, shuffled, str } from './util.ts'
+import { NOT_THIS_WEEK, weekStart } from './week.ts'
 
 const PASS = 0.8
 const REVIEW_AFTER = 14 * DAY
@@ -29,7 +30,7 @@ function pick(userId: number, topic: string, review: boolean): string[] {
     `SELECT q.id, q.level, q.usage, q.kind, max(
        COALESCE((SELECT max(p.created_at) FROM practice_items i JOIN practices p ON p.id = i.practice_id WHERE i.question_id = q.id AND p.user_id = ?), 0),
        COALESCE((SELECT max(a.at) FROM contest_answers a JOIN contest_items i ON i.contest_id = a.contest_id AND i.pos = a.pos WHERE i.question_id = q.id AND a.user_id = ?), 0)) AS seen
-     FROM questions q WHERE q.topic_id = ? AND q.status = 'tasdiqlangan' AND q.auto = 1 AND q.usage IN ('mashq','musobaqa')`, userId, userId, topic)
+     FROM questions q WHERE q.topic_id = ? AND q.status = 'tasdiqlangan' AND q.auto = 1 AND q.usage IN ('mashq','musobaqa') AND q.${NOT_THIS_WEEK}`, userId, userId, topic, weekStart())
   const fresh = rows.filter((r) => !r.seen).length
   const order = shuffled(rows).sort((a, b) => a.seen - b.seen || Number(b.usage === 'mashq') - Number(a.usage === 'mashq'))
   // Yozma masalalar test savollaridan bir necha barobar ko‘p: yangi savollar bitta test, bitta yozma tartibida olinadi

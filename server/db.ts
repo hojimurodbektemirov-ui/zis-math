@@ -205,6 +205,20 @@ const MIGRATIONS = [
   ALTER TABLE practice_items ADD COLUMN typed TEXT;                  -- 'open': o‘quvchi yozgan javob; answer 1 — to‘g‘ri, 0 — xato
   CREATE INDEX questions_kind ON questions(topic_id, kind, status);
   `,
+  /* sql */ `
+  -- Hafta masalasi: har sinf darajasiga haftada bitta. week — dushanba 00:00 (Toshkent)
+  CREATE TABLE weekly (
+    week INTEGER NOT NULL, grade INTEGER NOT NULL,
+    question_id TEXT NOT NULL REFERENCES questions(id),
+    PRIMARY KEY (week, grade)
+  ) WITHOUT ROWID;
+  CREATE INDEX weekly_question ON weekly(question_id);
+  CREATE TABLE weekly_answers (
+    week INTEGER NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    typed TEXT NOT NULL, correct INTEGER NOT NULL, at INTEGER NOT NULL,
+    PRIMARY KEY (week, user_id)
+  ) WITHOUT ROWID;
+  `,
 ]
 
 type Param = string | number | bigint | Buffer | null

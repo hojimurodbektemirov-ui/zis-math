@@ -342,6 +342,21 @@ html[data-theme='dark'] .s-code { background: #8f1c49; }
 .s-slips li { display: grid; gap: 4px; padding: 16px; border: 1px dashed var(--ink-2); margin: -1px 0 0 -1px; break-inside: avoid; }
 .s-slips code { font-family: var(--font-mono); font-weight: 700; font-size: 1.05rem; }
 
+/* ---------- hafta masalasi va nishonlar ---------- */
+.school .s-before { margin-bottom: 8px; }
+.school .s-after { margin-top: 12px; }
+.s-review-head h2 { margin: 0; }
+.s-solution-card { margin-top: 12px; }
+.s-solution-card summary { cursor: pointer; font-weight: 600; min-height: 24px; }
+.s-solution-card[open] summary { margin-bottom: 12px; }
+.s-solution-card .s-sol-text { margin-top: 12px; }
+.s-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px; }
+.s-badges li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--s-line); }
+.s-badges li > div { display: grid; }
+.s-badge-mark { fill: none; stroke: color-mix(in srgb, var(--ink) 40%, transparent); }
+.s-badge-mark.is-on { fill: var(--sun); stroke: var(--sun); }
+.s-badge-mark text { fill: #2a1c00; stroke: none; font: 700 20px var(--font-body); }
+
 @media (max-width: 960px) {
   .s-exam-grid, .s-two, .s-lecture { grid-template-columns: minmax(0, 1fr); }
   .s-lecture iframe { grid-column: 1; }

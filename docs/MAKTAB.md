@@ -80,6 +80,8 @@ Texnik topshiriqda aytilganidek, kod Claude yordamida yozilgan va odam ko‘rigi
 - Mashqda savol yetmasa, “musobaqa” savollari ham ishlatiladi. “Imtihon” savollari mashq va musobaqaga hech qachon tushmaydi.
 - Musobaqada to‘g‘ri javob 8 soniya turadi, keyin navbatdagi savol o‘zi ochiladi. O‘qituvchi “To‘xtab turish”ni bossa, kutadi.
 - Jamoaviy musobaqaga kamida 6 o‘quvchi kerak (2 jamoa, 3 kishidan).
+- **Hafta masalasi**: dushanba 00:00 da (Toshkent) har sinf darajasiga bitta masala o‘zi tanlanadi: tasdiqlangan, javobi son bo‘lgan yozma masala, avval C, tugasa B daraja. O‘quvchi bir marta javob beradi, to‘g‘ri javob va yechim keyingi dushanba ochiladi. Shu hafta masala mashqda ham, “Masalalar”da ham chiqmaydi. Bosh o‘qituvchi uni birinchi javobgacha almashtira oladi (Masalalar, “Hafta masalasi”).
+- **Nishonlar**: 8 tur, har birida 3 daraja. Natijalar tarixidan hisoblanadi, faqat o‘quvchining o‘ziga ko‘rinadi, bahoga ta’sir qilmaydi. Chegaralar `server/week.ts` dagi `BADGES` da.
 
 ## 7. Maktab hal qilishi kerak
 
@@ -91,4 +93,4 @@ Texnik topshiriqda aytilganidek, kod Claude yordamida yozilgan va odam ko‘rigi
 
 ## 8. Hozircha qilinmagan (4-bosqich)
 
-Telegram orqali ota-onaga hisobot, nishonlar, hafta masalasi, imtihonda yozma javobli savollar.
+Telegram orqali ota-onaga hisobot (bot kaliti va ota-onalar roziligi kerak), imtihonda yozma javobli savollar.

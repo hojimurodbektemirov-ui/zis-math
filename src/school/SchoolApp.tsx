@@ -14,6 +14,7 @@ import { ContestReview, LecturePage, PracticePage, ResultPage, StudentHome, Stud
 import { ClassPage, ExamDetail, ExamList, ExamNew } from './teacher'
 import { ContestHost, ContestList, ContestNew } from './teacherContest'
 import { Act, Dialog, Empty, Loading } from './ui'
+import { WeekPage } from './Week'
 import './school.css'
 
 const NAV: Record<Role, [string, string][]> = {
@@ -134,6 +135,7 @@ function Pages({ role }: { role: Role }) {
       <Route path="yangi-musobaqa" element={<ContestNew />} />
       <Route path="sinf" element={<ClassPage />} />
       <Route path="masalalar" element={<ProblemsPage />} />
+      <Route path="hafta" element={<WeekPage />} />
       <Route path="mavzu/:id" element={<LecturePage />} />
       {role === 'head' && <><Route path="savollar" element={<QuestionsPage />} /><Route path="savollar/yuklash" element={<ImportPage />} /><Route path="savollar/mavzular" element={<TopicsPage />} /></>}
       {none}

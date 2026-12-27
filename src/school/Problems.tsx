@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { MathText } from '../components/MathText'
 import { useLoad, type Level, type Topic } from './api'
+import { useSession } from './session'
 import { Await, Empty, Field, LevelTag, PageHead, QuestionBody } from './ui'
 
 interface Problem { id: string; level: Level; body: string; image: boolean; answer: string; solution: string }
@@ -10,12 +11,13 @@ const no = (id: string) => /(\d+[a-z]?)$/.exec(id)?.[1].replace(/^0+/, '') ?? id
 
 /** “Masalalar to‘plami”: kitobdagi yozma masalalar. Javob bosilgandan keyin ochiladi, ball qo‘yilmaydi */
 export function ProblemsPage() {
+  const { user } = useSession()
   const [p, setP] = useSearchParams()
   const topics = useLoad<{ topics: (Topic & { n: number })[] }>('/problems/topics')
   const set = (v: Record<string, string>) => setP(Object.fromEntries(Object.entries({ topic: p.get('topic') ?? '', level: p.get('level') ?? '', page: '', ...v }).filter(([, x]) => x)), { replace: !('page' in v) })
   return (
     <>
-      <PageHead title="Masalalar to‘plami" sub="Masalani daftarda yeching, keyin javobini oching. Bu yerda ball qo‘yilmaydi." />
+      <PageHead title="Masalalar to‘plami" sub="Masalani daftarda yeching, keyin javobini oching. Bu yerda ball qo‘yilmaydi.">{user.role !== 'student' && <Link className="btn btn-quiet" to="/maktab/hafta">Hafta masalasi</Link>}</PageHead>
       <Await of={topics}>{(d) => {
         const topic = d.topics.find((t) => t.id === p.get('topic'))
         if (!d.topics.length) return <Empty title="Masalalar hali ochilmagan">Bosh o‘qituvchi savollarni tasdiqlagandan keyin shu yerda chiqadi.</Empty>
