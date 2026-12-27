@@ -11,7 +11,7 @@ export function ImportPage() {
   const [update, setUpdate] = useState(false)
   const [report, setReport] = useState<Report | null>(null)
   const [saved, setSaved] = useState(false)
-  const [msg, setMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null)
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'bad' | 'info'; text: string } | null>(null)
   const send = async (apply: boolean, f = file, upd = update) => {
     if (!f) return
     setMsg(null)
@@ -20,8 +20,11 @@ export function ImportPage() {
   const images = async (files: FileList | null) => {
     if (!files?.length) return
     const bad: string[] = []
-    for (const f of files) try { await api('PUT', `/images/${encodeURIComponent(f.name)}`, f) } catch (e) { bad.push((e as Error).message) }
-    setMsg(bad.length ? { kind: 'bad', text: `${files.length - bad.length} ta rasm yuklandi. Yuklanmaganlari: ${bad.join(' ')}` } : { kind: 'ok', text: `${files.length} ta rasm yuklandi.` })
+    for (const [i, f] of [...files].entries()) {
+      if (i % 20 === 0) setMsg({ kind: 'info', text: `Rasmlar yuklanmoqda: ${i} / ${files.length}. Sahifani yopmang.` })
+      try { await api('PUT', `/images/${encodeURIComponent(f.name)}`, f) } catch (e) { bad.push(`${f.name}: ${(e as Error).message}`) }
+    }
+    setMsg(bad.length ? { kind: 'bad', text: `${files.length - bad.length} ta rasm yuklandi, ${bad.length} tasi yuklanmadi. ${bad.slice(0, 5).join(' ')}` } : { kind: 'ok', text: `${files.length} ta rasm yuklandi.` })
     if (file && !saved) await send(false)
   }
   return (

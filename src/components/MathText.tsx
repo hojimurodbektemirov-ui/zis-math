@@ -20,8 +20,10 @@ export function renderMath(text: string): string {
   const parts = text.replace(/\\\$/g, '\u0000').split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g)
   return parts
     .map((p) => {
-      if (p.startsWith('$$') && p.endsWith('$$') && p.length > 4) return tex(p.slice(2, -2), true)
-      if (p.startsWith('$') && p.endsWith('$') && p.length > 2) return tex(p.slice(1, -1), false)
+      // Formula ichidagi dollar belgisi KaTeX uchun \$ holida qoladi
+      const src = p.replace(/\u0000/g, '\\$')
+      if (p.startsWith('$$') && p.endsWith('$$') && p.length > 4) return tex(src.slice(2, -2), true)
+      if (p.startsWith('$') && p.endsWith('$') && p.length > 2) return tex(src.slice(1, -1), false)
       return esc(p).replace(/\u0000/g, '$')
     })
     .join('')

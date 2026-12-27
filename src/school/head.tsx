@@ -4,8 +4,8 @@ import { MathText } from '../components/MathText'
 import { post, put, useLoad, type Level, type Topic, type TopicCount } from './api'
 import { Act, Await, Confirm, Dialog, Empty, Field, LETTERS, LevelTag, Notice, PageHead, Table, useForm } from './ui'
 
-interface Q { id: string; topic_id: string; grade: number; level: Level; body: string; options: string[]; answer: number; solution: string; image: string | null; lecture_ref: string; usage: string; status: string }
-const FILTERS = ['topic', 'level', 'usage', 'status', 'q'] as const
+interface Q { id: string; topic_id: string; grade: number; level: Level; kind: 'choice' | 'match' | 'open'; auto: number; body: string; options: string[]; answer: number | string; solution: string; image: string | null; lecture_ref: string; usage: string; status: string }
+const FILTERS = ['book', 'topic', 'kind', 'level', 'usage', 'status', 'q'] as const
 
 export function QuestionsPage() {
   const [p, setP] = useSearchParams()
@@ -14,7 +14,7 @@ export function QuestionsPage() {
   const [edit, setEdit] = useState<Q | null>(null)
   const [bulk, setBulk] = useState(false)
   const [err, setErr] = useState('')
-  const set = (k: string, v: string) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); if (k !== 'page') n.delete('page'); setP(n, { replace: true }) }
+  const set = (k: string, v: string) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); if (k !== 'page') n.delete('page'); if (k === 'book') n.delete('topic'); setP(n, { replace: true }) }
   const val = (k: string) => p.get(k) ?? ''
   const both = async () => { await Promise.all([list.reload(), topics.reload()]) }
   const drafts = topics.data?.counts.filter((c) => c.status === 'qoralama').reduce((s, c) => s + c.n, 0) ?? 0
@@ -30,7 +30,9 @@ export function QuestionsPage() {
       </PageHead>
       <div className="s-filters is-many">
         <Field label="Matn yoki id"><input className="text-input" type="search" defaultValue={val('q')} onKeyDown={(e) => { if (e.key === 'Enter') set('q', e.currentTarget.value.trim()) }} onBlur={(e) => { if (e.target.value.trim() !== val('q')) set('q', e.target.value.trim()) }} /></Field>
-        {select('topic', 'Mavzu', topics.data?.topics.map((t) => [t.id, `${t.id} ${t.name}`]) ?? [])}
+        {select('book', 'Kitob', [...new Set(topics.data?.topics.map((t) => t.book))].map((b) => [b, b]))}
+        {select('topic', 'Mavzu', topics.data?.topics.filter((t) => !val('book') || t.book === val('book')).map((t) => [t.id, `${t.id} ${t.name}`]) ?? [])}
+        {select('kind', 'Turi', [['choice', 'Test'], ['match', 'Moslashtirish'], ['open', 'Yozma javob']])}
         {select('level', 'Daraja', [['A', 'A, oson'], ['B', 'B, o‘rta'], ['C', 'C, qiyin']])}
         {select('usage', 'Foydalanish', [['imtihon', 'Imtihon'], ['musobaqa', 'Musobaqa'], ['mashq', 'Mashq']])}
         {select('status', 'Holat', [['qoralama', 'Qoralama'], ['tasdiqlangan', 'Tasdiqlangan']])}
@@ -56,12 +58,13 @@ export function QuestionsPage() {
   )
 }
 
-function Preview({ q }: { q: Pick<Q, 'id' | 'body' | 'options' | 'answer' | 'solution' | 'image'> }) {
+function Preview({ q }: { q: Pick<Q, 'id' | 'kind' | 'auto' | 'body' | 'options' | 'answer' | 'solution' | 'image'> }) {
   return (
     <>
       <MathText as="div" className="s-q-body" text={q.body} />
       {q.image && <img className="s-q-img" src={`/api/questions/${q.id}/image?v=${q.image}`} alt="Savolga tegishli chizma" loading="lazy" />}
-      <ul className="s-opts is-static">{q.options.map((o, i) => <li key={i} className={i === q.answer ? 'is-ok' : ''}><span className="s-letter">{LETTERS[i]}</span><MathText text={o} />{i === q.answer && <em>to‘g‘ri javob</em>}</li>)}</ul>
+      {q.kind === 'open' ? <><dl className="s-typed"><div className="is-ok"><dt>To‘g‘ri javob</dt><dd><MathText text={String(q.answer)} /></dd></div></dl>{!q.auto && <p className="muted small">Bu javobni dastur o‘zi baholay olmaydi. Savol faqat “Masalalar to‘plami”da chiqadi.</p>}</>
+        : <ul className="s-opts is-static">{q.options.map((o, i) => <li key={i} className={i === q.answer ? 'is-ok' : ''}><span className="s-letter">{LETTERS[i]}</span><MathText text={o} />{i === q.answer && <em>to‘g‘ri javob</em>}</li>)}</ul>}
       {q.solution && <details className="s-solution"><summary>Yechim</summary><MathText as="div" text={q.solution} /></details>}
     </>
   )
@@ -70,17 +73,17 @@ function Preview({ q }: { q: Pick<Q, 'id' | 'body' | 'options' | 'answer' | 'sol
 function Edit({ q, onClose, onSaved }: { q: Q; onClose: () => void; onSaved: () => Promise<void> }) {
   const [v, set] = useState(q)
   const f = useForm(async () => { await put(`/questions/${q.id}`, { ...v, image: v.image ?? '' }); await onSaved() })
-  const area = (k: 'body' | 'solution', label: string, hint?: string) => <Field label={label} hint={hint}><textarea className="text-input" rows={4} value={v[k]} onChange={(e) => set({ ...v, [k]: e.target.value })} /></Field>
+  const area = (k: 'body' | 'solution' | 'answer', label: string, hint?: string) => <Field label={label} hint={hint}><textarea className="text-input" rows={4} value={v[k]} onChange={(e) => set({ ...v, [k]: e.target.value })} /></Field>
   const pick = (k: 'level' | 'usage' | 'status', label: string, items: [string, string][]) => <Field label={label}><select className="text-input" value={v[k]} onChange={(e) => set({ ...v, [k]: e.target.value })}>{items.map(([x, t]) => <option key={x} value={x}>{t}</option>)}</select></Field>
   return (
     <Dialog title={`${q.id} savolini tahrirlash`} wide onClose={onClose}>
       <form className="s-form is-wide" onSubmit={f.onSubmit} noValidate>
         {area('body', 'Savol matni', 'Formulalar $...$ ichida LaTeX bilan yoziladi')}
-        <fieldset className="s-edit-opts"><legend>Variantlar, to‘g‘risi belgilanadi</legend>{v.options.map((o, i) => <div key={i}><label><input type="radio" name="answer" checked={v.answer === i} onChange={() => set({ ...v, answer: i })} />{LETTERS[i]}</label><input className="text-input" aria-label={`${LETTERS[i]} varianti`} value={o} onChange={(e) => set({ ...v, options: v.options.map((x, k) => (k === i ? e.target.value : x)) })} /></div>)}</fieldset>
-        {area('solution', 'Yechim', v.level === 'C' ? 'C daraja uchun shart' : undefined)}
+        {v.kind === 'open' ? area('answer', 'To‘g‘ri javob', 'Son bo‘lsa $...$ ichida, birligi yonida: $12$ cm') : <fieldset className="s-edit-opts"><legend>Variantlar, to‘g‘risi belgilanadi</legend>{v.options.map((o, i) => <div key={i}><label><input type="radio" name="answer" checked={v.answer === i} onChange={() => set({ ...v, answer: i })} />{LETTERS[i]}</label><input className="text-input" aria-label={`${LETTERS[i]} varianti`} value={o} onChange={(e) => set({ ...v, options: v.options.map((x, k) => (k === i ? e.target.value : x)) })} /></div>)}</fieldset>}
+        {area('solution', 'Yechim', v.level === 'C' && v.kind === 'choice' ? 'C daraja uchun shart' : undefined)}
         <div className="s-grid3">
           {pick('level', 'Daraja', [['A', 'A'], ['B', 'B'], ['C', 'C']])}
-          {pick('usage', 'Foydalanish', [['imtihon', 'Imtihon'], ['musobaqa', 'Musobaqa'], ['mashq', 'Mashq']])}
+          {v.kind === 'choice' && pick('usage', 'Foydalanish', [['imtihon', 'Imtihon'], ['musobaqa', 'Musobaqa'], ['mashq', 'Mashq']])}
           {pick('status', 'Holat', [['qoralama', 'Qoralama'], ['tasdiqlangan', 'Tasdiqlangan']])}
         </div>
         <section className="s-card"><h3>Ko‘rinishi</h3><Preview q={v} /></section>

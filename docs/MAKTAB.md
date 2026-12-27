@@ -23,11 +23,26 @@ Docker’siz: Node 22.18 yoki yangirog‘i, `npm ci && npm run build:school`, ke
 ## 2. Birinchi ishga tushirish tartibi
 
 1. **Administrator**: sinflarni qo‘shadi, “Sinf ro‘yxatini kiritish” orqali o‘quvchilarni kiritadi, chiqqan login-parol varaqasini chop etadi. O‘qituvchi va bosh o‘qituvchi loginlarini yaratadi, o‘qituvchiga sinf biriktiradi.
-2. **Bosh o‘qituvchi**: “Savollar”, “Jadvaldan yuklash”. Avval `rasmlar/` papkasidagi hamma rasm, keyin `Savollar-bazasi.xlsx` tanlanadi. Hamma savol “qoralama” bo‘lib kiradi. Ko‘rib chiqib tasdiqlaydi (bittalab yoki filtr bo‘yicha birdaniga). “Mavzular va sinflar”da mavzularning sinfini to‘g‘rilaydi.
+2. **Bosh o‘qituvchi**: “Savollar”, “Jadvaldan yuklash”. Avval `rasmlar/` papkasidagi hamma rasm, keyin Excel fayllar birma-bir tanlanadi. Serverning o‘zida tezroq: `npm run cli -- import fayl.xlsx rasmlar/ --apply`. Hamma savol “qoralama” bo‘lib kiradi. Ko‘rib chiqib tasdiqlaydi (bittalab yoki kitob, mavzu, tur filtri bo‘yicha birdaniga). “Mavzular va sinflar”da mavzularning sinfini to‘g‘rilaydi.
 3. Ma’ruzalar: `maruza/` papkasi (79 ta PDF va `manifest.json`) serverdagi `data/maruza/` ga nusxalanadi. Qayta ishga tushirish shart emas.
 4. **O‘qituvchi**: imtihon yaratadi yoki musobaqa boshlaydi.
 
 Savollar bazasi, rasmlar va ma’ruzalar **repoga qo‘shilmaydi**: repo ochiq, imtihon javoblari hammaga ko‘rinib qoladi.
+
+### Savol turlari
+
+Turi jadvaldagi `turi` ustunida yoziladi (bo‘sh bo‘lsa, test).
+
+| `turi` | Javob | Qayerda chiqadi |
+| --- | --- | --- |
+| `test` | `variant_a` … `variant_d`, `togri_javob`da harf | imtihon, musobaqa, mashq |
+| `moslashtirish` | `variant_a` … `variant_f`, `togri_javob`da harf | faqat mashq |
+| `yozma` | variantlar bo‘sh, `togri_javob`da javobning o‘zi (formula `$…$` ichida) | “Masalalar to‘plami”, javobi son bo‘lsa mashqda ham |
+
+- Yozma va moslashtirish savollarida `foydalanish` faqat `mashq` bo‘ladi: imtihon varianti 4 javobli testdan tuziladi.
+- Yozma javobni sayt faqat aniq son bo‘lganda o‘zi tekshiradi (`3/4`, `0,75`, `1 1/2`, `2√3`, `3π`, bir nechta ildiz). Ifoda, oraliq, isbot va “kasrni qisqartiring” kabi savollar mashqqa tushmaydi, ular “Masalalar to‘plami”da javobi bilan turadi.
+- Mashqda yangi test va yozma savollar navbatma-navbat olinadi.
+- “Masalalar to‘plami”da o‘quvchi javobni o‘zi ochadi, ball qo‘yilmaydi. Test savollari u yerda ko‘rinmaydi.
 
 ## 3. Zaxira nusxa va tiklash
 
@@ -65,6 +80,8 @@ Texnik topshiriqda aytilganidek, kod Claude yordamida yozilgan va odam ko‘rigi
 - Mashqda savol yetmasa, “musobaqa” savollari ham ishlatiladi. “Imtihon” savollari mashq va musobaqaga hech qachon tushmaydi.
 - Musobaqada to‘g‘ri javob 8 soniya turadi, keyin navbatdagi savol o‘zi ochiladi. O‘qituvchi “To‘xtab turish”ni bossa, kutadi.
 - Jamoaviy musobaqaga kamida 6 o‘quvchi kerak (2 jamoa, 3 kishidan).
+- **Hafta masalasi**: dushanba 00:00 da (Toshkent) har sinf darajasiga bitta masala o‘zi tanlanadi: tasdiqlangan, javobi son bo‘lgan yozma masala, avval C, tugasa B daraja. O‘quvchi bir marta javob beradi, to‘g‘ri javob va yechim keyingi dushanba ochiladi. Shu hafta masala mashqda ham, “Masalalar”da ham chiqmaydi. Bosh o‘qituvchi uni birinchi javobgacha almashtira oladi (Masalalar, “Hafta masalasi”).
+- **Nishonlar**: 8 tur, har birida 3 daraja. Natijalar tarixidan hisoblanadi, faqat o‘quvchining o‘ziga ko‘rinadi, bahoga ta’sir qilmaydi. Chegaralar `server/week.ts` dagi `BADGES` da.
 
 ## 7. Maktab hal qilishi kerak
 
@@ -72,8 +89,8 @@ Texnik topshiriqda aytilganidek, kod Claude yordamida yozilgan va odam ko‘rigi
 2. 40 ballik natija maktab bahosiga qanday o‘tkaziladi? Hozir ball va foiz ko‘rsatiladi, baho qo‘yilmaydi.
 3. Mavzular qaysi sinfga tegishli? Bazadagi taqsimot taxminiy.
 4. Server qayerda turadi? O‘quvchi ma’lumotlarini saqlash bo‘yicha maktab yuristi bilan maslahatlashing.
-5. **Savollar zaxirasi.** Imtihon uchun har mavzuning har darajasida o‘rtacha 4 ta savol bor. 40 savolli imtihonga kamida 5 mavzu kerak, 3 oylik takrorlamaslik qoidasi tufayli o‘sha mavzudan keyingi oy yana imtihon olish uchun yangi savollar qo‘shilishi lozim.
+5. **Savollar zaxirasi.** Imtihon uchun har mavzuning har darajasida o‘rtacha 4 ta savol bor. 40 savolli imtihonga kamida 5 mavzu kerak, 3 oylik takrorlamaslik qoidasi tufayli o‘sha mavzudan keyingi oy yana imtihon olish uchun yangi test savollari qo‘shilishi lozim. Yozma masalalar bu zaxiraga kirmaydi.
 
 ## 8. Hozircha qilinmagan (4-bosqich)
 
-Telegram orqali ota-onaga hisobot, nishonlar, hafta masalasi, moslashtirish va ochiq javobli savollar. Baza yangi savol turlariga tayyor (`questions.kind`).
+Telegram orqali ota-onaga hisobot (bot kaliti va ota-onalar roziligi kerak), imtihonda yozma javobli savollar.

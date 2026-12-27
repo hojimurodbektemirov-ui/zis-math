@@ -13,6 +13,7 @@ import { registerPractice } from './practice.ts'
 import { registerQuestions } from './questions.ts'
 import { registerReports } from './reports.ts'
 import { AppError } from './util.ts'
+import { registerWeek } from './week.ts'
 
 /** KaTeX formulalarni inline style bilan joylaydi, shuning uchun faqat style uchun istisno bor. Skriptlar — faqat o‘zimizniki. */
 const CSP = [
@@ -47,6 +48,7 @@ export async function buildApp(log = false): Promise<FastifyInstance> {
   registerExams(app)
   registerContests(app)
   registerPractice(app)
+  registerWeek(app)
   registerReports(app)
   registerAdmin(app)
   app.get('/api/health', { config: { roles: 'public' } }, async () => ({ ok: true }))

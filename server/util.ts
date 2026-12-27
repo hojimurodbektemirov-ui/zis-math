@@ -25,7 +25,7 @@ export function shuffled<T>(a: readonly T[]): T[] {
   }
   return r
 }
-export const newPerm = () => shuffled([0, 1, 2, 3]).join('')
+export const newPerm = (n = 4) => shuffled(Array.from({ length: n }, (_, i) => i)).join('')
 /** Asl variant indeksining ekrandagi o‘rni */
 export const shownIndex = (perm: string, original: number) => perm.indexOf(String(original))
 export const permute = <T>(perm: string, options: T[]) => [...perm].map((i) => options[Number(i)])
