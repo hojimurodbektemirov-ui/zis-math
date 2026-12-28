@@ -1,0 +1,79 @@
+/* Arqon tortish: ekran ikki rangga bo‘lingan, chegara jamoalar bilan birga suriladi. */
+.ring { position: relative; height: calc(100svh - var(--top)); min-height: 500px; overflow: hidden; background: var(--rope); }
+.ring > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rg-field { position: absolute; inset: 0; background: var(--rope); color: var(--rope-ink); }
+.rg-field.is-r { background: var(--rope-ink); color: var(--rope); }
+.rg-field::after { content: ''; position: absolute; inset: auto 0 0; height: 15%; background: var(--rope-2); }
+.rg-field.is-r::after { background: color-mix(in srgb, var(--rope-ink) 84%, #d0004f); }
+.rg-say { position: absolute; left: 0; right: 0; top: 4%; height: 32%; display: grid; place-items: center; text-align: center; padding: 0 24px; font-family: var(--font-rope); letter-spacing: -0.03em; line-height: 1; white-space: nowrap; font-size: min(calc(118vw / var(--n)), 25svh); }
+.is-play .rg-say, .is-wait .rg-say { padding: 0 11vw; font-size: min(calc(98vw / var(--n)), 25svh); }
+.rg-who { position: absolute; top: 24px; font-weight: 700; }
+.rg-who b { display: block; font-family: var(--font-rope); font-weight: 400; font-size: min(8vw, 14svh, 100px); line-height: 1; }
+.rg-who.is-l { left: var(--pad); }
+.rg-who.is-r { right: var(--pad); text-align: right; }
+.rg-ctl { position: absolute; z-index: 2; inset: 37% 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 var(--pad); }
+.rg-lead { max-width: 640px; padding: 10px 20px; border-radius: 14px; background: #fff; color: #073629; font-weight: 500; text-align: center; }
+.rg-lead a { color: inherit; font-weight: 700; }
+.rg-go { min-height: 68px; padding: 0 36px; border: 0; border-radius: 20px; background: #ffc928; color: #2b2000; font-family: var(--font-rope); font-size: 1.35rem; transition: background-color var(--dur), transform 100ms; }
+.rg-go:hover { background: #ffdb6b; }
+.rg-go:active { transform: scale(0.97); }
+.rg-set { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.rg-pick { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #fff; color: #073629; }
+.rg-pick button { min-width: 44px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: none; font-weight: 700; white-space: nowrap; transition: background-color var(--dur), color var(--dur); }
+.rg-pick button:hover { background: #e8efec; }
+.rg-pick button[aria-pressed='true'] { background: #0a4b3a; color: #ffb5d8; }
+.ring :focus-visible { outline: 4px solid #ffc928; outline-offset: 3px; }
+.rg-go:focus-visible { outline-color: #fff !important; }
+.rg-sides { width: min(780px, 100%); }
+.is-teams .rg-sides { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }
+.rg-ans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.rg-ans button { height: min(92px, 14svh); min-height: 60px; border: 0; border-radius: 22px; background: #fff; color: #073629; font-family: var(--font-rope); font-size: clamp(1.4rem, 2.8vw, 2.4rem); transition: background-color var(--dur), transform 100ms; }
+.rg-ans button:hover:not(:disabled) { background: #ffc928; }
+.rg-ans button:active:not(:disabled) { transform: scale(0.96); }
+.rg-ans button:disabled { cursor: default; }
+.rg-ans .is-ok { background: #ffc928; }
+.rg-ans .is-no { background: #cfd6d3; color: #59645f; }
+.is-play.is-teams .rg-ans:has(.is-no) button:not(.is-no) { opacity: 0.55; }
+.rg-clock { width: min(780px, 100%); height: 10px; border-radius: 5px; background: rgba(7, 54, 41, 0.35); overflow: hidden; }
+.rg-clock i { display: block; height: 100%; background: #fff; transform-origin: 0 0; }
+
+.code-band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; }
+.code-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.code-form div { display: flex; gap: 8px; }
+.code-form input { flex: 1; min-width: 0; height: 88px; border: 0; border-radius: 18px; background: #fff; color: #073629; text-align: center; font-family: var(--font-rope); font-size: 2.2rem; letter-spacing: 0.14em; }
+.code-form input::placeholder { color: #8ba299; }
+.code-form .btn { min-height: 88px; }
+
+@media (max-width: 860px) {
+  .rg-say { top: 3%; height: 24%; font-size: calc(116vw / var(--n)); white-space: normal; }
+  .is-idle .rg-say, .is-end .rg-say { font-size: min(12.5vw, 12svh); }
+  .is-end .rg-say { top: 16%; height: 20%; }
+  .is-end .rg-ctl { inset: 40% 0 auto; }
+  .is-play .rg-say, .is-wait .rg-say { top: 15%; height: 18%; padding: 0 16px; white-space: nowrap; font-size: min(calc(124vw / var(--n)), 20svh); }
+  .rg-who { top: 16px; font-size: 0.95rem; }
+  .rg-who b { font-size: 3rem; }
+  .rg-ctl { inset: 28% 0 auto; }
+  .is-play .rg-ctl, .is-wait .rg-ctl { inset: 36% 0 auto; }
+  .rg-ans, .is-teams .rg-ans { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rg-ans button { height: 72px; }
+  .is-teams .rg-sides { gap: 24px; }
+  .rg-keys { display: none; }
+  .rg-pick button { padding: 0 11px; }
+  .rg-go { min-height: 60px; padding: 0 24px; font-size: 1.15rem; }
+  .rg-lead { font-size: 0.95rem; }
+  .code-band .wrap { grid-template-columns: minmax(0, 1fr); }
+  .code-form div { flex-direction: column; }
+  .code-form input { flex: none; }
+  .code-form .btn { min-height: 60px; }
+}
+@media (max-height: 680px) and (min-width: 861px) {
+  .is-idle .rg-ctl { inset: 31% 0 auto; gap: 8px; }
+  .is-idle .rg-say { height: 26%; }
+  .rg-go { min-height: 56px; }
+}
+.strip { position: relative; height: 260px; grid-column: 1 / -1; border-radius: 20px; overflow: hidden; isolation: isolate; }
+.strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.strip p { position: absolute; top: 16px; font-weight: 700; font-size: 1.1rem; max-width: 45%; }
+.strip b { display: block; font-family: var(--font-rope); font-weight: 400; font-size: 2.6rem; line-height: 1.1; }
+.strip .is-l { left: 24px; }
+.strip p.is-r { right: 24px; text-align: right; }

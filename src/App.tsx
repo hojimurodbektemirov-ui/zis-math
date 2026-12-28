@@ -3,8 +3,10 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { LangProvider } from './lib/i18n'
 import { CertificatePage } from './pages/CertificatePage'
+import { DuelPage } from './pages/DuelPage'
 import { ExamPage } from './pages/ExamPage'
 import { HomePage } from './pages/HomePage'
+import { LabPage } from './pages/LabPage'
 import { LessonPage } from './pages/LessonPage'
 import { OlympiadPage } from './pages/OlympiadPage'
 import { AtlasPage } from './pages/AtlasPage'
@@ -24,6 +26,8 @@ export default function App() {
           <Route path="maktab/*" element={<Suspense fallback={null}><SchoolApp /></Suspense>} />
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
+            <Route path="tajriba" element={<LabPage />} />
+            <Route path="bellashuv" element={<DuelPage />} />
             <Route path="atlas" element={<AtlasPage />} />
             <Route path="olimpiada" element={<OlympiadPage />} />
             <Route path="t/:trackId" element={<TrackPage />} />

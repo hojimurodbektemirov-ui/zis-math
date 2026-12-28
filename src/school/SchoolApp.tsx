@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrandMark } from '../components/Layout'
 import { ThemeSwitch } from '../components/ThemeSwitch'
 import { AuditPage, BackupsPage, UsersPage } from './admin'
 import { get, isOffline, post, setUnauthorized, type Role, type User } from './api'
@@ -88,7 +89,7 @@ function Top({ user, onPassword, onLogout }: { user: User | null; onPassword?: (
   return (
     <header className="s-top">
       <div className="s-top-in">
-        <Link to="/maktab" className="s-brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden><rect width="32" height="32" rx="8" fill="var(--leaf)" /><path d="M9 11h14M16 7v8M9 24l14-6" stroke="#fff" strokeWidth="2.6" strokeLinecap="square" /></svg>ZIS Matematika</Link>
+        <Link to="/maktab" className="s-brand"><BrandMark />ZIS Matematika</Link>
         {user && <nav className="s-nav" aria-label="Asosiy">{NAV[user.role].map(([to, t]) => <NavLink key={to} to={`/maktab${to && `/${to}`}`} end={!to}>{t}</NavLink>)}</nav>}
         <div className="s-top-end">
           <ThemeSwitch />

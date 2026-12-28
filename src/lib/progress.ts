@@ -19,12 +19,16 @@ export interface ProgressState {
   profile: { name: string; emoji: string; color: string }
   /** Kunlik mukofot yo‘li: day — 30 kunlik sikldagi kun, last — oxirgi olingan sana */
   daily: { day: number; last: string }
+  /** Shahar: yo‘nalish id -> to‘g‘ri javoblar (koshinlar) soni */
+  tiles: Record<string, number>
+  /** XP bilan o‘sadigan shahar: qurilgan binolar (id -> vaqt) va birinchi uyning rangi. Hamyon shundan hisoblanadi. */
+  city: { built: Record<string, number>; paint: string }
 }
 
 const KEY = 'zis-math:progress:v1'
 const empty: ProgressState = {
   lessons: {}, xp: 0, streak: { count: 0, day: '' }, mistakes: {}, exams: [],
-  profile: { name: '', emoji: '🦉', color: '#8f1d45' }, daily: { day: 0, last: '' },
+  profile: { name: '', emoji: '🦉', color: '#ffc928' }, daily: { day: 0, last: '' }, tiles: {}, city: { built: {}, paint: '' },
 }
 
 function load(): ProgressState {
@@ -60,7 +64,7 @@ export function masteryFrom(score: number, perfectStreak: number, prev: number):
   return Math.max(m, prev === 3 && score >= 0.8 ? 3 : 0) as 0 | 1 | 2 | 3
 }
 
-export function recordSession(lessonId: string, correct: number, total: number, missed: boolean) {
+export function recordSession(lessonId: string, correct: number, total: number, missed: boolean, trackId?: string) {
   const score = total ? correct / total : 0
   const prev = state.lessons[lessonId]
   const perfectStreak = score === 1 ? (prev?.perfectStreak ?? 0) + 1 : 0
@@ -81,6 +85,17 @@ export function recordSession(lessonId: string, correct: number, total: number, 
     xp: state.xp + correct * 10 + (score === 1 ? 20 : 0),
     streak: bumpStreak(state.streak),
     mistakes,
+    tiles: trackId ? { ...state.tiles, [trackId]: (state.tiles[trackId] ?? 0) + correct } : state.tiles,
+  })
+}
+
+/** Shahardagi bitta to‘g‘ri javob: bitta koshin va 10 XP. */
+export function recordTile(trackId: string) {
+  set({
+    ...state,
+    xp: state.xp + 10,
+    streak: bumpStreak(state.streak),
+    tiles: { ...state.tiles, [trackId]: (state.tiles[trackId] ?? 0) + 1 },
   })
 }
 
@@ -107,6 +122,15 @@ export function claimDaily() {
   const d = dailyStatus()
   if (d.claimed) return
   set({ ...state, xp: state.xp + d.xp, daily: { day: d.day, last: today() }, streak: bumpStreak(state.streak) })
+}
+
+export function recordBuild(id: string) {
+  if (state.city.built[id]) return
+  set({ ...state, city: { ...state.city, built: { ...state.city.built, [id]: Date.now() } } })
+}
+
+export function recordPaint(paint: string) {
+  set({ ...state, city: { ...state.city, paint } })
 }
 
 export function saveProfile(profile: ProgressState['profile']) {

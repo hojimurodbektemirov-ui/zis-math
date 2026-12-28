@@ -30,6 +30,15 @@ npm run build    # dist/ — istalgan statik hostingga qo‘yiladi
 
 Har bir dars: qisqa nazariya, qoida, yechilgan misol, so‘ng cheksiz mashq. Masalalarning aksariyati generator — har safar yangi sonlar bilan chiqadi.
 
+## Dizayn: uchta o‘yin bitta saytda
+
+- **Shahar** (`src/city/`, bosh sahifa) — 3D orolda boshida faqat ZIS maktabi turadi, qolgani XP bilan quriladi. Birinchi uy: 10 XP asos, 50 g‘isht devor, 60 tom, 80 oddiy uy, 100 bo‘yoq, 200 ikki qavat. Bosqichlar: 2 000 Shahar, 10 000 Katta shahar (1 mln aholi, elchixonalar), 25 000 Poytaxt, 50 000 Sivilizatsiya. Xalq so‘ragan 14 bino (do‘kon, hammom, bozor 500 XP, park, teatr…) hamyondagi XP ga quriladi, bosqich esa jami XP dan hisoblanadi va pasaymaydi. Hamma son va joylashuv `civ.ts` da, binolar modeli `town/` da. 3D (three.js) alohida bo‘lakda yuklanadi; u kelguncha yoki WebGL bo‘lmasa tayyor rasm turadi, uni `scripts/city-shots.mjs` oladi. Yo‘nalish sahifalaridagi sinf binolari (`img/b*.webp`) eski sahnadan qolgan rasmlar.
+- **ZIS maktabi** (`src/city/zis/`) — orol markazidagi maktab binosi va hovlisi, egasi bergan 3D fayldan metrma-metr ko‘chirilgan (`model.ts`). Arqon maydoni (tezkor bellashuv, `spots.tsx`) va charxpalakli park (sinus tajribasi) xalq so‘raganda quriladi.
+- **Tajribalar** (`src/lenta/`, `/tajriba`) — 15 ta tortib ko‘riladigan tajriba, 1-sinfdan 11-sinfgacha. Har biri o‘z darsining boshida ham turadi.
+- **Bellashuv** (`src/arqon/`, `/bellashuv`) — arqon tortish: kompyuterga qarshi yoki doskada ikki jamoa (chap jamoa 1–4, o‘ng jamoa 7–0 tugmalari). Maktab rejimida ustoz bergan kod shu yerda kiritiladi.
+
+Ranglar va o‘lchamlar `src/index.css` boshida, yo‘nalish ranglari `src/lib/tone.ts` da. “Ko‘zni asrash” rejimida harakat butunlay to‘xtaydi.
+
 ## ZIS oilasidan olingan imkoniyatlar
 
 - **3 ta ko‘rinish rejimi** (ZIS English va ProStudent kabi): oddiy, ko‘zni asrash (iliq ranglar, harakatsiz) va qorong‘i. Tanlov brauzerda saqlanadi.

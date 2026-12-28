@@ -7,6 +7,7 @@ import { useLang } from '../lib/i18n'
 import { recordExam } from '../lib/progress'
 import { seeded } from '../lib/rng'
 import { buildSession, toChoice } from '../lib/session'
+import { toneOf, toneVars } from '../lib/tone'
 import type { ChoiceExercise } from '../lib/types'
 import { NotFound } from './NotFound'
 
@@ -58,7 +59,7 @@ export function ExamPage() {
   if (done) {
     const pass = score >= fmt.passScore
     return (
-      <section className="exam-result">
+      <section className="exam-result wrap exam-page">
         <nav className="crumbs"><Link to={`/t/${track.id}`}>{tr(track.title)}</Link></nav>
         <h1>{t('examResult')}</h1>
         <p className="big-score">{score} <small>/ {max}</small></p>
@@ -71,7 +72,7 @@ export function ExamPage() {
             <li key={i} className={answers[i] === qq.answer ? 'ok' : 'bad'}>
               <MathText as="div" className="exercise-prompt" text={qq.prompt} />
               <p className="small">
-                {t('yourAnswer')}: {answers[i] == null ? '—' : <MathText text={qq.choices[answers[i]!]} />} · <MathText text={qq.choices[qq.answer]} />
+                {t('yourAnswer')}: {answers[i] == null ? '—' : <MathText text={qq.choices[answers[i]!]} />}{answers[i] !== qq.answer && <>. {t('rightAnswer')}: <MathText text={qq.choices[qq.answer]} /></>}
               </p>
               {answers[i] !== qq.answer && (
                 <ol className="solution-inline">{qq.solution.map((s, k) => <MathText key={k} as="li" text={s} />)}</ol>
@@ -85,16 +86,16 @@ export function ExamPage() {
   }
 
   return (
-    <section className="exam">
-      <header className="exam-bar">
+    <section className="exam wrap exam-page">
+      <header className="exam-bar tone" style={toneVars(toneOf(track))}>
         <div>
           <strong>{tr(track.title)}</strong>
-          {unitTitle && <span className="muted"> · {tr(unitTitle)}</span>}
+          {unitTitle && <span>, {tr(unitTitle)}</span>}
         </div>
         <div className={`timer ${left < 300 ? 'timer-low' : ''}`} aria-live="off">
-          <span className="small muted">{t('timeLeft')}</span> <b>{mmss(left)}</b>
+          <span className="small">{t('timeLeft')}</span><b>{mmss(left)}</b>
         </div>
-        <button className="btn btn-sun" onClick={finish}>{t('submitExam')}</button>
+        <button className="btn btn-fg btn-small" onClick={finish}>{t('submitExam')}</button>
       </header>
       <ol className="qnav" aria-label="Savollar">
         {questions.map((_, i) => (
@@ -103,7 +104,7 @@ export function ExamPage() {
           </li>
         ))}
       </ol>
-      <article className="exercise">
+      <article className="exercise panel">
         <p className="exercise-count">{t('problemOf', { i: cur + 1, n: questions.length })}</p>
         <MathText as="div" className="exercise-prompt" text={q.prompt} />
         {q.figure && <FigureView fig={q.figure} />}
@@ -117,7 +118,7 @@ export function ExamPage() {
           ))}
         </div>
         <div className="answer-actions">
-          <button className="btn btn-quiet" disabled={cur === 0} onClick={() => setCur(cur - 1)}>‹</button>
+          <button className="btn btn-quiet" disabled={cur === 0} onClick={() => setCur(cur - 1)}>{t('prev')}</button>
           {cur + 1 < questions.length
             ? <button className="btn btn-primary" onClick={() => setCur(cur + 1)}>{t('next')}</button>
             : <button className="btn btn-sun" onClick={finish}>{t('submitExam')}</button>}

@@ -1,6 +1,6 @@
 /* Oflayn rejim (ProStudent’dagi kabi): sayt bir marta ochilgach, darslar internetsiz ham ochiladi.
    Sahifa — avval internet, bo‘lmasa kesh. Vite xeshli fayllar (assets/*) va shriftlar — avval kesh. */
-const VERSION = 'zis-math-v2'
+const VERSION = 'zis-math-v3'
 self.addEventListener('install', (ev) => {
   ev.waitUntil(caches.open(VERSION).then((c) => c.addAll(['./', 'index.html', 'favicon.svg'])).then(() => self.skipWaiting()))
 })
