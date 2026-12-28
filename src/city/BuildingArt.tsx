@@ -1,7 +1,7 @@
 import { useLang } from '../lib/i18n'
 import { floorOf } from './level'
 
-// scripts/city-shots.mjs 3D sahnadan chizib qo‘ygan rasmlar: 11 bino × 4 holat (0…3 qavat koshin)
+// Oldingi 3D sahnadan olingan tayyor rasmlar: 11 bino × 4 holat (0…3 qavat koshin)
 const shots = import.meta.glob<string>('./img/b*.webp', { eager: true, query: '?url', import: 'default' })
 
 /** Sinf binosining o‘quvchi natijasiga mos rasmi. */

@@ -21,12 +21,14 @@ export interface ProgressState {
   daily: { day: number; last: string }
   /** Shahar: yo‘nalish id -> to‘g‘ri javoblar (koshinlar) soni */
   tiles: Record<string, number>
+  /** XP bilan o‘sadigan shahar: qurilgan binolar (id -> vaqt) va birinchi uyning rangi. Hamyon shundan hisoblanadi. */
+  city: { built: Record<string, number>; paint: string }
 }
 
 const KEY = 'zis-math:progress:v1'
 const empty: ProgressState = {
   lessons: {}, xp: 0, streak: { count: 0, day: '' }, mistakes: {}, exams: [],
-  profile: { name: '', emoji: '🦉', color: '#ffc928' }, daily: { day: 0, last: '' }, tiles: {},
+  profile: { name: '', emoji: '🦉', color: '#ffc928' }, daily: { day: 0, last: '' }, tiles: {}, city: { built: {}, paint: '' },
 }
 
 function load(): ProgressState {
@@ -120,6 +122,15 @@ export function claimDaily() {
   const d = dailyStatus()
   if (d.claimed) return
   set({ ...state, xp: state.xp + d.xp, daily: { day: d.day, last: today() }, streak: bumpStreak(state.streak) })
+}
+
+export function recordBuild(id: string) {
+  if (state.city.built[id]) return
+  set({ ...state, city: { ...state.city, built: { ...state.city.built, [id]: Date.now() } } })
+}
+
+export function recordPaint(paint: string) {
+  set({ ...state, city: { ...state.city, paint } })
 }
 
 export function saveProfile(profile: ProgressState['profile']) {

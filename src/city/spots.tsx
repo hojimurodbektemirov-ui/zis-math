@@ -2,27 +2,30 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ask, levelOf, type Asked } from '../arqon/questions'
 import { experiments } from '../lenta/experiments'
-import { useLang } from '../lib/i18n'
-import type { Spot } from './scene'
+import { useLang, type Key } from '../lib/i18n'
+import type { Built, PlaceId } from './civ'
 
-/** Maktab: shaharning uch yo‘li shu yerdan ajraladi. */
-export function SchoolSpot({ grade, onGo }: { grade: number | null; onGo: (id: number | Spot) => void }) {
+/** Maktab: o‘quvchi shu yerdan masalaga, arqonga yoki tajribaga boradi. Maydon va bog‘ hali qurilmagan bo‘lsa, o‘z sahifasi ochiladi. */
+export function SchoolSpot({ grade, built, onSolve, onGrade, onGo }: { grade: number; built: Built; onSolve: () => void; onGrade: (i: number) => void; onGo: (id: PlaceId) => void }) {
   const { t } = useLang()
   const [pick, setPick] = useState(false)
+  const fresh = grade < 0
+  const way = (id: PlaceId, to: string, name: Key, sub: Key) => {
+    const text = <><b>{t(name)}</b><span>{t(sub)}</span></>
+    return built[id] ? <button type="button" onClick={() => onGo(id)}>{text}</button> : <Link to={to}>{text}</Link>
+  }
   return (
     <>
       <p>{t('zisLead')}</p>
       <div className="ways">
-        <button type="button" aria-expanded={grade === null ? pick : undefined} onClick={() => (grade === null ? setPick(!pick) : onGo(grade))}>
-          <b>{grade === null ? t('zisGrade') : t('cityContinue', { n: grade + 1 })}</b><span>{t('zisGradeSub')}</span>
-        </button>
+        <button type="button" aria-expanded={fresh ? pick : undefined} onClick={() => (fresh ? setPick(!pick) : onSolve())}><b>{t('cityBuild')}</b><span>{t('zisGradeSub')}</span></button>
         {pick && (
           <div className="ways-pick" role="group" aria-label={t('cityStart')}>
-            {Array.from({ length: 11 }, (_, i) => <button key={i} type="button" aria-label={t('grade', { n: i + 1 })} onClick={() => onGo(i)}>{i + 1}</button>)}
+            {Array.from({ length: 11 }, (_, i) => <button key={i} type="button" aria-label={t('grade', { n: i + 1 })} onClick={() => onGrade(i)}>{i + 1}</button>)}
           </div>
         )}
-        <button type="button" onClick={() => onGo('duel')}><b>{t('spotDuel')}</b><span>{t('zisDuelSub')}</span></button>
-        <button type="button" onClick={() => onGo('lab')}><b>{t('spotLab')}</b><span>{t('zisLabSub')}</span></button>
+        {way('maydon', '/bellashuv', 'spotDuel', 'zisDuelSub')}
+        {way('park', '/tajriba', 'spotLab', 'zisLabSub')}
       </div>
       <ul className="city-list"><li><Link to="/ustoz"><b>{t('zisTeachers')}</b></Link></li></ul>
     </>
