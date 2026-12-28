@@ -47,6 +47,9 @@ export const levels: { id: string; make: Make[] }[] = [
   ] },
 ]
 
+/** Sinf raqamiga mos savollar to‘plami. */
+export const levelOf = (grade: number) => levels.find((l) => grade <= Number(l.id.split('–')[1]))?.id ?? levels[levels.length - 1].id
+
 /** To‘rtta turli variant: to‘g‘ri javob va unga yaqin sonlar. Manfiy javob faqat manfiy savolda uchraydi. */
 export function ask(level: string, rng: Rng = Math.random, not?: string): Asked {
   const make = levels.find((l) => l.id === level)!.make

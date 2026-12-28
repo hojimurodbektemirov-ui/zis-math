@@ -33,6 +33,7 @@ Har bir dars: qisqa nazariya, qoida, yechilgan misol, so‘ng cheksiz mashq. Mas
 ## Dizayn: uchta o‘yin bitta saytda
 
 - **Shahar** (`src/city/`, bosh sahifa) — 3D orol, har bino bitta sinf. To‘g‘ri javob koshin qo‘yadi: 5 koshin bir qavat, 15 koshin butun bino. 3D (three.js) alohida bo‘lakda yuklanadi; u kelguncha yoki WebGL bo‘lmasa tayyor rasm turadi. Binolar shakli o‘zgarsa, rasmlar `scripts/city-shots.mjs` bilan qayta olinadi.
+- **ZIS maktabi** (`src/city/zis/`) — shahar darvozasidagi maktab binosi va hovlisi, egasi bergan 3D fayldan metrma-metr ko‘chirilgan (`model.ts`). Hovli yonida arqon maydoni (tezkor bellashuv, `spots.tsx`) va charxpalak (sinus tajribasi) bor.
 - **Tajribalar** (`src/lenta/`, `/tajriba`) — 15 ta tortib ko‘riladigan tajriba, 1-sinfdan 11-sinfgacha. Har biri o‘z darsining boshida ham turadi.
 - **Bellashuv** (`src/arqon/`, `/bellashuv`) — arqon tortish: kompyuterga qarshi yoki doskada ikki jamoa (chap jamoa 1–4, o‘ng jamoa 7–0 tugmalari). Maktab rejimida ustoz bergan kod shu yerda kiritiladi.
 

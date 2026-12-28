@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ExerciseCard } from '../components/Practice'
 import { MasteryChip } from '../components/Mastery'
 import { examTracks, gradeTracks, lessonsOf, olympiadTracks, trackById } from '../content'
-import { useLang } from '../lib/i18n'
+import { useLang, type Key } from '../lib/i18n'
 import { recordTile, useProgress } from '../lib/progress'
 import { seeded } from '../lib/rng'
 import { instantiate } from '../lib/session'
@@ -11,12 +11,16 @@ import { isCalm, useTheme } from '../lib/theme'
 import { toneOf, toneVars } from '../lib/tone'
 import type { Track } from '../lib/types'
 import dayStill from './img/city-day.webp'
+import dayPhone from './img/city-day-phone.webp'
 import nightStill from './img/city-night.webp'
+import nightPhone from './img/city-night-phone.webp'
 import { currentGrade, floorOf, FULL, PER_FLOOR, tilesOf } from './level'
-import type { Place } from './scene'
+import type { Place, Spot } from './scene'
+import { DuelSpot, LabSpot, SchoolSpot } from './spots'
 import './city.css'
 
 type Open = Exclude<Place, 'home'>
+const places: { id: Spot; name: Key }[] = [{ id: 'zis', name: 'spotZis' }, { id: 'duel', name: 'spotDuel' }, { id: 'lab', name: 'spotLab' }]
 type Scene = ReturnType<typeof import('./scene').createCity>
 
 /** Bosh sahifadagi shahar. 3D sahna alohida bo‘lakda yuklanadi; u kelguncha (yoki WebGL bo‘lmasa) tayyor rasm turadi. */
@@ -75,12 +79,19 @@ export function City() {
 
   return (
     <section className={`city${open !== null ? ' is-open' : ''}${ready ? ' is-ready' : ''}${started ? '' : ' is-new'}`} aria-label={t('cityLabel')}>
-      <img className="city-still" src={theme === 'dark' ? nightStill : dayStill} alt="" />
+      <picture>
+        <source media="(max-width: 900px)" srcSet={theme === 'dark' ? nightPhone : dayPhone} />
+        <img className="city-still" src={theme === 'dark' ? nightStill : dayStill} alt="" />
+      </picture>
       <canvas ref={canvas} aria-hidden />
       <div className="city-pins" hidden={!ready}>
         {gradeTracks.map((g, i) => (
           <button key={g.id} type="button" ref={(el) => { pins.current[i] = el }} aria-label={t('grade', { n: i + 1 })} aria-pressed={open === i} tabIndex={-1}
             className={`pin${i === now ? ' is-now' : tiles[i] ? '' : ' is-raw'}`} onClick={() => show(i)}><b>{i + 1}</b></button>
+        ))}
+        {places.map(({ id, name }, i) => (
+          <button key={id} type="button" ref={(el) => { pins.current[11 + i] = el }} aria-pressed={open === id}
+            className={`pin is-spot is-${id}`} onClick={() => show(id)}><b>{t(name)}</b></button>
         ))}
       </div>
       <div className="city-hero">
@@ -107,12 +118,34 @@ export function City() {
           <button type="button" className="is-place" onClick={() => show('exam')}>{t('navExams')}</button>
         </nav>
       )}
-      {open !== null && <Panel key={open} id={open} onClose={hide} onTile={(i, floor) => scene.current?.tile(i, floor)} />}
+      {(open === 'zis' || open === 'duel' || open === 'lab') && (
+        <Sheet key={open} title={t(open === 'zis' ? 'zisTitle' : open === 'duel' ? 'duelHome' : 'labTitle')} onClose={hide}>
+          {open === 'zis' && <SchoolSpot grade={now >= 0 ? now : null} onGo={show} />}
+          {open === 'duel' && <DuelSpot grade={now >= 0 ? now : 4} onPull={(pull) => scene.current?.update({ pull })} />}
+          {open === 'lab' && <LabSpot onAngle={(angle) => scene.current?.update({ angle })} />}
+        </Sheet>
+      )}
+      {open !== null && open !== 'zis' && open !== 'duel' && open !== 'lab' && <Panel key={open} id={open} onClose={hide} onTile={(i, floor) => scene.current?.tile(i, floor)} />}
     </section>
   )
 }
 
-function Panel({ id, onClose, onTile }: { id: Open; onClose: () => void; onTile: (i: number, floor: number) => void }) {
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useLang()
+  const head = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { head.current?.focus({ preventScroll: true }) }, [])
+  return (
+    <aside className="city-panel" role="dialog" aria-labelledby="panel-h">
+      <button type="button" className="city-x" aria-label={t('close')} onClick={onClose}>
+        <svg viewBox="0 0 24 24" aria-hidden><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
+      <h2 id="panel-h" ref={head} tabIndex={-1}>{title}</h2>
+      {children}
+    </aside>
+  )
+}
+
+function Panel({ id, onClose, onTile }: { id: Exclude<Open, Spot>; onClose: () => void; onTile: (i: number, floor: number) => void }) {
   const { t, tr } = useLang()
   const p = useProgress()
   const isGrade = typeof id === 'number'
@@ -122,8 +155,6 @@ function Panel({ id, onClose, onTile }: { id: Open; onClose: () => void; onTile:
   const tiles = isGrade ? tilesOf(p, track) : 0
   const [round, setRound] = useState(0)
   const [msg, setMsg] = useState<string | null>(null)
-  const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
 
   // Masala keyingi o‘zlashtirilmagan darsdan; javobdan keyin progress o‘zgarsa ham savol almashib ketmasin
   const { ex, lesson } = useMemo(() => {
@@ -144,11 +175,7 @@ function Panel({ id, onClose, onTile }: { id: Open; onClose: () => void; onTile:
   }
 
   return (
-    <aside className="city-panel" role="dialog" aria-labelledby="panel-h">
-      <button type="button" className="city-x" aria-label={t('close')} onClick={onClose}>
-        <svg viewBox="0 0 24 24" aria-hidden><path d="M5 5l14 14M19 5L5 19" /></svg>
-      </button>
-      <h2 id="panel-h" ref={title} tabIndex={-1}>{isGrade ? t('grade', { n: id + 1 }) : t(id === 'oly' ? 'navOlympiad' : 'navExams')}</h2>
+    <Sheet title={isGrade ? t('grade', { n: id + 1 }) : t(id === 'oly' ? 'navOlympiad' : 'navExams')} onClose={onClose}>
       {isGrade && (
         <div className="tile-row">
           <ol aria-hidden>{Array.from({ length: FULL }, (_, i) => <li key={i} className={i < tiles ? 'on' : ''} />)}</ol>
@@ -172,6 +199,6 @@ function Panel({ id, onClose, onTile }: { id: Open; onClose: () => void; onTile:
           : lessons.map((l) => <li key={l.id}><Link to={`/l/${l.id}`}><b>{tr(l.title)}</b><MasteryChip level={p.lessons[l.id]?.mastery ?? 0} /></Link></li>)}
       </ul>
       {isGrade && <Link className="btn btn-fg tone city-more" style={toneVars(toneOf(track))} to={`/t/${track.id}`}>{t('cityAll')}</Link>}
-    </aside>
+    </Sheet>
   )
 }

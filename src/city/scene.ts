@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { createCampus } from './zis/campus'
+import { createRopeField, createWheel } from './zis/play'
 
 /** Bosh sahifadagi 3D shahar. 11 bino = 11 sinf, har bino 3 qavat koshin bilan qoplanadi (0…3).
  *  Sahna React’dan mustaqil: holat `opts` orqali beriladi, tanlov `onPick` bilan qaytadi. */
@@ -8,16 +10,24 @@ export interface CityOptions {
   now: number
   night: boolean
   calm: boolean
-  onPick: (i: number) => void
+  onPick: (i: Exclude<Place, 'home'>) => void
+  /** Avval 11 sinf, keyin SPOTS tartibidagi joylar. */
   pins: () => (HTMLElement | null)[]
   transparent?: boolean
+  /** Hovlidagi arqon: musbat bo‘lsa sariq jamoa yutyapti. */
+  pull?: number
+  /** Charxpalak burchagi (radian); null bo‘lsa o‘zi aylanadi. */
+  angle?: number | null
 }
 type G2 = CanvasRenderingContext2D
 type Draw = (g: G2, w: number, h: number) => void
 type P2 = [number, number]
 type Solid = T.Mesh<T.BufferGeometry, T.Material | T.Material[]>
 
-export type Place = number | 'oly' | 'exam' | 'home'
+/** Maktab atrofidagi uch joy: bino, arqon maydoni, tajriba maydoni. */
+export type Spot = 'zis' | 'duel' | 'lab'
+export const SPOTS: Spot[] = ['zis', 'duel', 'lab']
+export type Place = number | 'oly' | 'exam' | 'home' | Spot
 
 export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
   const one = <V,>(a: V[]) => a[Math.floor(Math.random() * a.length)]
@@ -38,7 +48,7 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
   sun.shadow.bias = -0.0006
   sun.shadow.normalBias = 0.06
   sun.shadow.radius = 3
-  Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 10, far: 170 })
+  Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -56, near: 10, far: 190 })
   scene.add(hemi, sun)
 
   /* ---------- koshin naqshlari ---------- */
@@ -247,7 +257,7 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     uniforms: uni,
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec3 p;uniform float n;float h(vec2 v){return fract(sin(dot(v,vec2(12.98,78.2)))*43758.5);}
-  void main(){float y=clamp((p.y+.22)*1.9,0.,1.);vec3 d=mix(vec3(.30,.66,.84),vec3(.06,.43,.75),smoothstep(0.,.62,y));vec3 k=mix(vec3(.16,.27,.55),vec3(.02,.05,.18),smoothstep(0.,.6,y));
+  void main(){float y=clamp(p.y*1.9,0.,1.);vec3 d=mix(vec3(.30,.66,.84),vec3(.06,.43,.75),smoothstep(0.,.62,y));vec3 k=mix(vec3(.16,.27,.55),vec3(.02,.05,.18),smoothstep(0.,.6,y));
   vec2 g=floor(vec2(atan(p.z,p.x)*90.,p.y*140.));float s=step(.9965,h(g))*step(-.05,p.y);gl_FragColor=vec4(mix(d,k+s*.8,n),1.);
   #include <colorspace_fragment>
   }`.replace('vec4(mix(d,k+s*.8,n),1.)', 'vec4(pow(mix(d,k+s*.8,n),vec3(2.2)),1.)'),
@@ -259,7 +269,7 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
       'varying vec3 w;varying float d;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 m=viewMatrix*q;d=-m.z;gl_Position=projectionMatrix*m;}',
     fragmentShader: `varying vec3 w;varying float d;uniform float t,n,f;
   float isl(vec2 p,vec2 c,float r){vec2 q=p-c;float a=atan(q.y,q.x);return length(q)-r-sin(a*7.)*.25-sin(a*3.+1.)*.4;}
-  void main(){vec2 p=w.xz;float e=min(min(isl(p,vec2(0.),34.5),isl(p,vec2(-33.,-45.),8.6)),isl(p,vec2(-33.,18.),3.6));
+  void main(){vec2 p=w.xz;float e=min(min(isl(p,vec2(0.),34.5),isl(p,vec2(-33.,-45.),8.6)),isl(p,vec2(-33.,18.),3.6));e=min(e,min(isl(p,vec2(0.,42.8),15.8),min(isl(p,vec2(-21.3,38.),10.),isl(p,vec2(22.6,37.),9.9))));
   vec3 deep=mix(vec3(.02,.36,.66),vec3(.03,.09,.27),n),sh=mix(vec3(.10,.70,.76),vec3(.07,.24,.46),n);
   vec3 c=mix(sh,deep,smoothstep(0.,15.,e));
   float r=sin(p.x*.55+sin(p.y*.4+t)*1.6+t*.7)*sin(p.y*.9+sin(p.x*.3-t*.6)*1.4);c+=smoothstep(.86,.97,r)*.10;
@@ -274,6 +284,9 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
 
   /* ---------- orol, ayvonlar, devor ---------- */
   mesh(cyl(33, 35, 3, 72), 'ground', 0, -3, 0)
+  mesh(cyl(14.4, 16, 3, 64), 'ground', 0, -3, 42.8)
+  mesh(cyl(8.8, 10.2, 2.9, 56), 'ground', -21.3, -3, 38)
+  mesh(cyl(8.7, 10.1, 2.9, 56), 'ground', 22.6, -3, 37)
   mesh(cyl(20.4, 20.4, 4, 72), [mats.arc, mats.ground, mats.ground])
   mesh(cyl(20.9, 20.9, 0.45, 72), 'sand2', 0, 3.7, 0)
   mesh(cyl(10.6, 10.6, 4, 64), [mats.arc2, mats.ground, mats.ground], 0, 4, 0)
@@ -297,16 +310,16 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     return [Math.sin(a) * r, Math.cos(a) * r]
   }
   {
-    // shahar devori: old tomonda darvoza
-    const wall = new T.CylinderGeometry(32.2, 32.4, 2.2, 90, 1, true, 0.13, Math.PI * 2 - 0.26).translate(0, 1.1, 0)
+    // shahar devori: old tomoni maktab hovlisiga ochiladi
+    const wall = new T.CylinderGeometry(32.2, 32.4, 2.2, 90, 1, true, 0.4, Math.PI * 2 - 0.8).translate(0, 1.1, 0)
     mesh(wall, 'wallM')
     const mer: number[][] = [],
       tow: number[][] = []
-    for (let d = 9; d <= 351; d += 2.2) {
+    for (let d = 24; d <= 337; d += 2.2) {
       const [x, z] = pol(32.3, d)
       mer.push([x, 2.1, z, (d * Math.PI) / 180])
     }
-    for (let d = 24; d <= 336; d += 26) tow.push([...pol(32.3, d)].flatMap((v, i) => (i ? [0, v] : [v])))
+    for (let d = 48; d <= 312; d += 24) tow.push([...pol(32.3, d)].flatMap((v, i) => (i ? [0, v] : [v])))
     inst(box(0.7, 0.7, 0.5), 'sand', mer)
     inst(cyl(1.15, 1.45, 3.6, 14), 'sand', tow)
     inst(
@@ -315,15 +328,10 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
       tow.map(([x, , z]) => [x, 3.6, z]),
     )
     for (const s of [-1, 1]) {
-      mesh(cyl(1.4, 1.7, 6.4, 18), 'zig', s * 4.4, 0, 32)
-      mesh(dome(1.5, 1.8), 'turq', s * 4.4, 6.4, 32)
+      mesh(cyl(1.4, 1.7, 6.4, 18), 'zig', s * 13.2, 0, 29.8)
+      mesh(dome(1.5, 1.8), 'turq', s * 13.2, 6.4, 29.8)
     }
-    mesh(iwan(7, 6.6, 1.4), 'girih', 0, 0, 31.4)
-    for (const [y0, z0] of [
-      [0, 20.2],
-      [4, 10.4],
-    ])
-      for (let i = 0; i < 9; i++) mesh(box(3.4, 4 - i * 0.44, 0.5), 'sand2', 0, y0, z0 + 0.3 + i * 0.5)
+    for (let i = 0; i < 9; i++) mesh(box(3.4, 4 - i * 0.44, 0.5), 'sand2', 0, 4, 10.7 + i * 0.5)
   }
   {
     // daraxtlar va uylar
@@ -333,9 +341,9 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
       h2: number[][] = []
     let s = 7
     const rr = () => (s = (s * 16807) % 2147483647) / 2147483647
-    const busy = [-112, -72, -30, 30, 72, 112]
+    const busy = [-112, -74, -40, 40, 74, 112]
     for (let d = -178; d < 180; d += 4.6) {
-      if (Math.abs(d) < 9) continue
+      if (Math.abs(d) < 27) continue
       const near = busy.some((b) => Math.abs(b - d) < 13)
       for (const r of [22.6, 26, 29.6]) {
         if (near && r !== 22.6) continue
@@ -382,10 +390,10 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
   /* ---------- 11 bino ---------- */
   const SPOT = [
     [25.8, -112, 0],
-    [25.8, -72, 0],
-    [25.8, -30, 0],
-    [25.8, 30, 0],
-    [25.8, 72, 0],
+    [25.8, -74, 0],
+    [25.8, -40, 0],
+    [25.8, 40, 0],
+    [25.8, 74, 0],
     [25.8, 112, 0],
     [15.6, -92, 4],
     [15.6, -36, 4],
@@ -578,6 +586,31 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     crane.position.set(x, y, z)
   }
 
+  /* ---------- ZIS maktabi, arqon maydoni va tajriba maydoni ---------- */
+  const campus = createCampus()
+  const field = createRopeField(),
+    wheel = createWheel()
+  {
+    const k = 0.66
+    campus.group.scale.setScalar(k)
+    campus.group.position.set(-14.2 * k, 2.1 * k, 41.2)
+    // hovliga ko‘tariladigan zina: asosiy darvoza va kirish yo‘lagi oldida
+    for (let i = 0; i < 4; i++) mesh(box(13.4, 1.386 - i * 0.345, 0.5), 'sand2', 2.1, 0, 52.2 + i * 0.5)
+    field.group.position.set(-21.3, -0.1, 38)
+    field.group.rotation.y = 0.12
+    wheel.group.position.set(22.6, -0.1, 37)
+    wheel.group.rotation.y = 0.3
+  }
+  const spots: Record<Spot, { g: T.Group; at: [number, number, number] }> = {
+    zis: { g: campus.group, at: [-0.4, 12.2, 39.6] },
+    duel: { g: field.group, at: [-21.3, -1.6, 47.2] },
+    lab: { g: wheel.group, at: [22.6, -1.6, 46.2] },
+  }
+  for (const id of SPOTS) {
+    spots[id].g.userData.i = id
+    scene.add(spots[id].g)
+  }
+
   /* rasadxona oroli, bandargoh */
   {
     const g = new T.Group()
@@ -652,6 +685,7 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     [0, 15, 10, 700],
     [-27, 6, 6, 600],
     [27, 6, 5, 600],
+    [3, 9, 54, 800],
   ].map(([x, y, z, p]) => {
     const l = new T.PointLight(0xffa64d, 0, 30, 2)
     l.position.set(x, y, z)
@@ -661,7 +695,7 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
   })
 
   /* ---------- kamera ---------- */
-  const HOME = { az: 0.32, el: 0.46, d: 128, x: 0, y: 5, z: 0 }
+  const HOME = { az: 0.3, el: 0.42, d: 150, x: 0, y: 4, z: 11 }
   let goal = { ...HOME },
     now = opts.calm ? { ...HOME } : { ...HOME, az: -0.75, el: 0.2, d: 210 },
     W = 1,
@@ -679,8 +713,8 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     cam.updateProjectionMatrix()
   }
   const wantOff = () =>
-    open !== null ? (phone() ? { x: 0, y: H * 0.31 } : { x: 220, y: 0 }) : phone() ? { x: 0, y: -H * 0.21 } : { x: -W * 0.19, y: -H * 0.005 }
-  const homeD = () => (phone() ? Math.max(170, 134 / Math.min(1, W / H)) : Math.max(150, (150 * 1.6) / Math.min(W / H, 1.6)))
+    open !== null ? (phone() ? { x: 0, y: H * 0.31 } : { x: 220, y: 0 }) : phone() ? { x: 0, y: -H * 0.21 } : { x: -W * 0.19, y: H * 0.035 }
+  const homeD = () => (phone() ? Math.max(170, 146 / Math.min(1, W / H)) : Math.max(158, (158 * 1.7) / Math.min(W / H, 1.7)) * Math.max(1, 1220 / W))
   const flyTo = (x: number, y: number, z: number, d: number, az: number) => {
     let k = az
     while (k - now.az > Math.PI) k -= 2 * Math.PI
@@ -708,7 +742,9 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     drag.x = e.clientX
     drag.y = e.clientY
     goal.az -= dx * 0.006
-    goal.el = Math.min(1.1, Math.max(0.16, goal.el + dy * 0.004))
+    // Maktab orqasiga o‘tilsa kamera ko‘tariladi: aks holda shahar ichiga kirib qoladi
+    const behind = SPOTS.includes(open as Spot) ? Math.min(1.1, 0.16 + 0.85 * Math.max(0, 1 - Math.cos(goal.az))) : 0.16
+    goal.el = Math.min(1.1, Math.max(behind, goal.el + dy * 0.004))
   })
   canvas.addEventListener('pointercancel', () => {
     drag = null
@@ -718,8 +754,10 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
       const box = canvas.getBoundingClientRect()
       v2.set(((e.clientX - box.left) / W) * 2 - 1, 1 - ((e.clientY - box.top) / H) * 2)
       ray.setFromCamera(v2, cam)
-      const h = ray.intersectObjects(blds, true)[0]
-      if (h) opts.onPick(h.object.parent!.userData.i)
+      const h = ray.intersectObjects([...blds, ...SPOTS.map((id) => spots[id].g)], true)[0]
+      let o: T.Object3D | null = h?.object ?? null
+      while (o && o.userData.i === undefined) o = o.parent
+      if (o) opts.onPick(o.userData.i)
     }
     drag = null
   })
@@ -768,6 +806,9 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     mats.arc2.emissive.setHex(0xffa040)
     mats.arc2.emissiveIntensity = nk * 0.12
     const t = uni.t.value
+    campus.update(t, nk)
+    field.update(t, dt, opts.pull ?? 0, opts.calm)
+    wheel.update(dt, opts.angle ?? null, opts.calm)
     jib.rotation.y = Math.sin(t * 0.35) * 0.9
     ships.forEach((s, i) => {
       s.position.y = -2.3 + Math.sin(t * 1.1 + i) * 0.14
@@ -814,9 +855,15 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
     }
     opts.pins().forEach((el, i) => {
       if (!el) return
-      const g = blds[i].position
-      v.set(g.x, g.y + topOf[i] + 0.4, g.z).project(cam)
-      el.style.transform = `translate(${(((v.x + 1) / 2) * W).toFixed(1)}px,${(((1 - v.y) / 2) * H).toFixed(1)}px)`
+      if (i < 11) {
+        const g = blds[i].position
+        v.set(g.x, g.y + topOf[i] + 0.4, g.z)
+      } else v.fromArray(spots[SPOTS[i - 11]].at)
+      v.project(cam)
+      let px = ((v.x + 1) / 2) * W
+      // Joy nomlari uzun: ekran chetida kesilib qolmasin
+      if (i > 10 && open === null) px = Math.max(el.offsetWidth / 2 + 6, Math.min(W - el.offsetWidth / 2 - 6, px))
+      el.style.transform = `translate(${px.toFixed(1)}px,${(((1 - v.y) / 2) * H).toFixed(1)}px)`
       el.style.zIndex = String(Math.round((1 - v.z) * 1e5))
     })
   }
@@ -854,7 +901,10 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
         const g = blds[id].position,
           [r, d] = SPOT[id]
         flyTo(g.x, g.y + topOf[id] * 0.42, g.z, id === 10 ? 62 : 46, r ? ((d * Math.PI) / 180) * 0.8 + 0.12 : 0.5)
-      } else if (id === 'oly') flyTo(-33, 3, -45, 62, -0.5)
+      } else if (id === 'zis') flyTo(1, 5, 42, 62, 0.34)
+      else if (id === 'duel') flyTo(-21.3, 1.4, 38, 32, 0.12)
+      else if (id === 'lab') flyTo(22.6, 6.2, 37, 50, 0.3)
+      else if (id === 'oly') flyTo(-33, 3, -45, 62, -0.5)
       else flyTo(-39, 3, 22, 62, 1.15)
     },
     update(next: Partial<CityOptions>) {
@@ -915,7 +965,12 @@ export function createCity(canvas: HTMLCanvasElement, opts: CityOptions) {
       size.disconnect()
       io.disconnect()
       scene.traverse((o) => {
-        if (o instanceof T.Mesh) o.geometry.dispose()
+        if (!(o instanceof T.Mesh)) return
+        o.geometry.dispose()
+        for (const m of [o.material].flat() as T.MeshStandardMaterial[]) {
+          m.map?.dispose()
+          m.dispose()
+        }
       })
       for (const m of [...Object.values(mats), ...Object.values(pale)]) {
         m.map?.dispose()

@@ -51,19 +51,21 @@ const shots = await page.evaluate(async () => {
 })
 for (const [name, url] of Object.entries(shots)) save(name, url)
 
-for (const night of [false, true]) {
-  await page.setContent('<canvas id="c" style="width:1400px;height:900px"></canvas>')
+// Ekranni to‘liq qoplaydi: kompyuter uchun yotiq, telefon uchun tik rasm
+for (const [w, h, end] of [[1400, 740, ''], [430, 860, '-phone']]) for (const night of [false, true]) {
+  await page.setContent(`<canvas id="c" style="width:${w}px;height:${h}px"></canvas>`)
   const url = await page.evaluate(async (night) => {
     const { createCity } = await import('http://localhost:5199/src/city/scene.ts')
     const c = document.getElementById('c')
     const city = createCity(c, { stages: Array(11).fill(1), now: -1, night, calm: true, transparent: true, onPick() {}, pins: () => [] })
     city.parts.R.setAnimationLoop(null)
+    if (c.clientWidth < 900) { city.parts.R.setPixelRatio(1.75); city.parts.R.setSize(c.clientWidth, c.clientHeight, false) }
     city.parts.jump()
     city.parts.frame(16)
     const url = c.toDataURL('image/webp', 0.8)
     city.dispose()
     return url
   }, night)
-  save(night ? 'city-night.webp' : 'city-day.webp', url)
+  save(`city-${night ? 'night' : 'day'}${end}.webp`, url)
 }
 await browser.close()
